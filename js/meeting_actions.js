@@ -3,7 +3,7 @@
 import { db, currentApt } from './firebase.js';
 import * as firestore from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { fetchStaffRole, requireRight } from './staff-core.js';
-import { computeQuorum, meetingSummary, chairVoteError, formatMeetingDate, QUORUM_PCT } from './meeting.js';
+import { computeQuorum, meetingSummary, chairVoteError, formatMeetingDate, QUORUM_PCT, officialResults } from './meeting.js';
 
 function fail(code, message) {
     const error = new Error(message);
@@ -118,7 +118,8 @@ export function createMeetingActions(database, apartmentOfCurrentUser, api = fir
             };
             if (!messageSnap.exists()) Object.assign(message, { createdAt: serverTimestamp(), readBy: {} });
             tx.set(messageRef, message, { merge: true });
-            tx.update(pollRef, { quorum, resultsSent: true, resultsSentAt: serverTimestamp() });
+            tx.update(pollRef, { quorum, results: officialResults(poll, votes, apartments),
+                resultsSent: true, resultsSentAt: serverTimestamp() });
         });
         return { quorum, resultsSent: true };
     }
@@ -175,7 +176,8 @@ export function createMeetingActions(database, apartmentOfCurrentUser, api = fir
             if (!messageSnap.exists()) Object.assign(message, { createdAt: serverTimestamp(), readBy: {} });
             tx.set(documentRef, document, { merge: true });
             tx.set(messageRef, message, { merge: true });
-            tx.update(pollRef, { quorum, protocolUrl: url, protocolDocId: docId,
+            tx.update(pollRef, { quorum, results: officialResults(poll, votes, apartments),
+                protocolUrl: url, protocolDocId: docId,
                 protocolAt: serverTimestamp(), protocolPublished: true });
             return { url, title, quorum, docId };
         });

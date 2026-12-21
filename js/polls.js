@@ -19,7 +19,8 @@ import {
 import { escapeHtml, formatDateTime, toast, setBusy } from './ui.js';
 import { renderAttachments } from './attachments.js';
 import {
-    MEETING_ANSWERS, QUORUM_PCT, DECISION_PCT, computeQuorum, isMeeting, agendaOf, answerFor, meetingQuestionTally, isChairQuestion, writtenQuestions, formatMeetingDate, fmtPct, beforeStart, startLabel
+    MEETING_ANSWERS, QUORUM_PCT, DECISION_PCT, computeQuorum, isMeeting, agendaOf, answerFor, meetingQuestionTally, isChairQuestion, writtenQuestions, formatMeetingDate, fmtPct, beforeStart, startLabel,
+    paperCoverage, apartmentTally
 } from './meeting.js';
 
 
@@ -216,8 +217,45 @@ function agendaPreview(poll) {
     </div>`;
 }
 
+const noPaper = () => ({ recorded: [], full: false });
+
+/** Паперові бюлетені своєї квартири: документи з ownerId, які вніс правління. */
+async function fetchMyPaperVotes(pollId) {
+    const snap = await getDocs(query(collection(db, 'polls', pollId, 'votes'),
+        where('apt', '==', String(session.apt))));
+    return snap.docs.map(d => d.data()).filter(v => v.ownerId);
+}
+
+async function fetchMyOwners() {
+    const snap = await getDocs(collection(db, 'apartments', String(session.apt), 'owners'));
+    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+
+/** Питання, на які з паперу ще немає відповіді за всіх співвласників. */
+const openQuestions = (poll, coverage) => writtenQuestions(poll)
+    .filter(({ index }) => !coverage(index).full);
+
+/** Відповіді з паперу: одна на квартиру або поіменно, якщо співвласники різняться. */
+function paperAnswers(recorded, full) {
+    const same = full && recorded.every(item => item.answer === recorded[0].answer);
+    return same ? escapeHtml(recorded[0].answer)
+        : recorded.map(item => `${escapeHtml(item.name || 'Співвласник')}: ${escapeHtml(item.answer)}`).join('; ');
+}
+
+/** Мешканець має бачити, що за нього вже внесено і чому тут не проголосувати. */
+function paperNote(poll, coverage) {
+    const lines = writtenQuestions(poll).map(({ index }) => ({ index, ...coverage(index) }))
+        .filter(item => item.recorded.length);
+    if (!lines.length) return '';
+    return `<div class="meeting-paper">
+        <b>Правління внесло паперовий бюлетень вашої квартири</b>
+        <ul>${lines.map(item => `<li>Питання ${item.index + 1} — ${paperAnswers(item.recorded, item.full)}</li>`).join('')}</ul>
+        <span class="field-hint">Паперова відповідь має перевагу над голосом у застосунку. Помітили помилку — напишіть правлінню.</span>
+    </div>`;
+}
+
 /** Бюлетень: питання 1 голосують з голосу, решту — по квартирі. */
-function agendaBallot(poll) {
+function agendaBallot(poll, coverage = noPaper) {
     const questions = agendaOf(poll);
     return `<div class="meeting-ballot">
         ${questions.map((q, i) => `
@@ -226,7 +264,10 @@ function agendaBallot(poll) {
                 ${draftDecision(poll, i)}
                 ${isChairQuestion(i)
                     ? '<span class="field-hint">Голову й секретаря обирають з голосу на зборах. Правління внесе підсумки в протокол.</span>'
-                    : `<div class="poll-options meeting-answers" role="radiogroup"
+                    : coverage(i).full
+                    ? `<span class="field-hint">Уже внесено з паперового бюлетеня: ${paperAnswers(coverage(i).recorded, true)}</span>`
+                    : `${coverage(i).recorded.length ? `<span class="field-hint">З паперу вже внесено: ${paperAnswers(coverage(i).recorded, false)}. Тут ви голосуєте за решту співвласників.</span>` : ''}
+                <div class="poll-options meeting-answers" role="radiogroup"
                      aria-label="${escapeHtml(q)}">
                     ${MEETING_ANSWERS.map(ans => `
                         <label class="poll-option">
@@ -247,23 +288,33 @@ function agendaBallot(poll) {
  * доступний, додаємо ще й відсоток площі будинку — саме з ним
  * закон порівнює поріг прийняття рішення.
  */
-function renderMeetingResults(poll, votes, myVote = null, apartments = null) {
+function renderMeetingResults(poll, votes, myVote = null, apartments = null, coverage = noPaper) {
     const questions = agendaOf(poll);
     if (!questions.length) return '<p class="list-empty">Порядок денний порожній</p>';
 
-    return `<div class="meeting-results">${questions.map((q, i) => {
-        const counts = Object.fromEntries(MEETING_ANSWERS.map(a => [a, 0]));
-        let total = 0;
-        (votes || []).forEach(v => {
-            const ans = answerFor(v, i);
-            if (ans in counts) { counts[ans]++; total++; }
-        });
-        const mine = myVote && !isChairQuestion(i) ? answerFor(myVote, i) : null;
+    // Зафіксований під час завершення підсумок за співвласниками.
+    const official = poll.status !== 'active' ? poll.results : null;
+    const preliminary = !apartments?.length && !official && writtenQuestions(poll).length > 0;
+    const basis = preliminary
+        ? `<p class="field-hint meeting-basis">${poll.status === 'active'
+            ? 'Попередній підрахунок за квартирами. Офіційний — за співвласниками, після завершення зборів.'
+            : 'Підрахунок за квартирами. Офіційний підсумок за співвласниками — в протоколі зборів.'}</p>`
+        : '';
+
+    return `<div class="meeting-results">${basis}${questions.map((q, i) => {
+        const tallied = apartmentTally(votes, i);
+        const counts = tallied.counts;
+        let total = MEETING_ANSWERS.reduce((sum, a) => sum + counts[a], 0);
+        const paper = coverage(i);
+        const paperSame = paper.full && paper.recorded.every(item => item.answer === paper.recorded[0].answer);
+        const mine = isChairQuestion(i) ? null
+            : paper.full ? (paperSame ? paper.recorded[0].answer : null)
+            : myVote ? answerFor(myVote, i) : null;
         // Питання про голову зборів вирішують присутні, решту — весь
         // будинок: та сама різниця, що й у протоколі.
         const legal = apartments?.length || isChairQuestion(i)
             ? meetingQuestionTally(poll, votes, apartments || [], i)
-            : null;
+            : official?.[String(i)] || null;
         if (isChairQuestion(i) && !legal) {
             return `<div class="meeting-q-result">
                 <span class="meeting-q-text"><b>${i + 1}.</b> ${escapeHtml(q)}</span>
@@ -307,6 +358,7 @@ function renderMeetingResults(poll, votes, myVote = null, apartments = null) {
             <span class="meeting-q-text"><b>${i + 1}.</b> ${escapeHtml(q)}</span>
             <div class="poll-results">${bars}</div>
             ${isChairQuestion(i) ? `<span class="field-hint">Присутніх: ${legal.baseOwners} · проголосували: ${legal.votedOwners}</span>` : ''}
+            ${!legal && tallied.mixed ? `<span class="field-hint">Квартир, де співвласники відповіли по-різному: ${tallied.mixed}</span>` : ''}
             ${verdict}
         </div>`;
     }).join('')}</div>`;
@@ -376,7 +428,16 @@ export async function refreshPollsBadge() {
         const mine = await Promise.all(live.map(
             d => getDoc(doc(db, 'polls', d.id, 'votes', String(session.apt)))
         ));
-        const pending = mine.filter(v => !v.exists()).length;
+        let owners = null;
+        const waiting = await Promise.all(live.map(async (d, i) => {
+            if (mine[i].exists()) return false;
+            if (!isMeeting(d.data())) return true;
+            const paper = await fetchMyPaperVotes(d.id);
+            if (!paper.length) return true;
+            owners ||= fetchMyOwners();
+            return openQuestions(d.data(), paperCoverage(paper, session.apt, await owners)).length > 0;
+        }));
+        const pending = waiting.filter(Boolean).length;
         setBadge('pollsMenuBadge', pending);
         const { updateNavBadge } = await import('./ui.js');
         updateNavBadge();
@@ -409,21 +470,34 @@ export async function loadUserPolls(append = false) {
             return;
         }
 
+        // Співвласники потрібні лише там, де за квартиру вже є паперові бюлетені.
+        const myApt = String(session.apt);
+        const hasMyPaper = poll => poll.votes.some(v => v.ownerId && String(v.apt) === myApt);
+        const owners = polls.some(hasMyPaper) ? await fetchMyOwners() : [];
+        const coverageOf = new Map(polls.map(poll => [poll.id,
+            hasMyPaper(poll) ? paperCoverage(poll.votes, myApt, owners) : noPaper]));
+
         host.innerHTML = polls.map(poll => {
+            const coverage = coverageOf.get(poll.id);
             const myVote = poll.votes.find(v => v.apt === String(session.apt) && !v.ownerId);
             const options = poll.options || [];
-            const canVote = !isClosed(poll) && !myVote;
+            const open = isMeeting(poll) ? openQuestions(poll, coverage) : [];
+            const written = isMeeting(poll) ? writtenQuestions(poll).length : 0;
+            const canVote = !isClosed(poll) && !myVote && (!isMeeting(poll) || !written || open.length > 0);
 
             // Збори голосуються по кожному питанню порядку денного,
             // тому і бюлетень, і підсумки в них свої.
+            const voteLabel = open.length < written ? 'Проголосувати з решти питань'
+                : options.length === 2 ? 'Проголосувати з питання 2' : `Проголосувати з питань 2–${options.length}`;
             const body = isMeeting(poll)
-                ? (canVote && beforeStart(poll)
+                ? paperNote(poll, coverage)
+                  + (!isClosed(poll) && !myVote && beforeStart(poll)
                     ? agendaPreview(poll)
                     : canVote
-                    ? agendaBallot(poll)
-                      + (writtenQuestions(poll).length ? `<button type="button" class="btn-primary btn-compact meeting-vote-btn"
-                                 data-poll="${poll.id}">${options.length === 2 ? 'Проголосувати з питання 2' : `Проголосувати з питань 2–${options.length}`}</button>` : '')
-                    : renderMeetingResults(poll, poll.votes, myVote)
+                    ? agendaBallot(poll, coverage)
+                      + (open.length ? `<button type="button" class="btn-primary btn-compact meeting-vote-btn"
+                                 data-poll="${poll.id}">${voteLabel}</button>` : '')
+                    : renderMeetingResults(poll, poll.votes, myVote, null, coverage)
                       + (poll.quorum ? renderQuorum(poll.quorum) : ''))
                 : canVote
                 ? `<div class="poll-options" role="radiogroup" aria-label="${escapeHtml(poll.title)}">
@@ -473,7 +547,7 @@ export async function loadUserPolls(append = false) {
         host.querySelectorAll('.meeting-vote-btn').forEach(btn => {
             btn.addEventListener('click', function () {
                 const poll = polls.find(p => p.id === this.dataset.poll);
-                const questions = writtenQuestions(poll);
+                const questions = openQuestions(poll, coverageOf.get(poll.id));
                 const answers = {};
                 for (const { index: i } of questions) {
                     const picked = host.querySelector(`input[name="meet-${poll.id}-${i}"]:checked`);
@@ -544,6 +618,15 @@ export async function submitVote(pollId, option, btn) {
 export async function submitMeetingVote(pollId, answers, btn) {
     setBusy(btn, true, 'Надсилання…');
     try {
+        const paper = await fetchMyPaperVotes(pollId);
+        if (paper.length) {
+            const coverage = paperCoverage(paper, session.apt, await fetchMyOwners());
+            if (Object.keys(answers).some(index => coverage(Number(index)).full)) {
+                toast('Правління вже внесло ваш паперовий бюлетень — перевірте, що в ньому', 'error');
+                await Promise.all([loadUserPolls(), refreshPollsBadge()]);
+                return;
+            }
+        }
         await setDoc(doc(db, 'polls', pollId, 'votes', String(session.apt)), {
             answers,
             votedAt: serverTimestamp()

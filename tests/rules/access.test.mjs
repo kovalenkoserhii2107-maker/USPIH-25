@@ -206,6 +206,25 @@ test('мешканець голосує за свою квартиру, але �
     await assertFails(setDoc(vote, { option: 'Голова', votedAt: serverTimestamp() }));
 });
 
+test('мешканець бачить паперові бюлетені своєї квартири й подає заявку разом зі статусом', async () => {
+    await seed();
+    const resident = env.authenticatedContext('resident', { email: '45@uspih-25.com' }).firestore();
+    await env.withSecurityRulesDisabled(async context => {
+        const db = context.firestore();
+        await setDoc(doc(db, 'polls/paper/votes', ownerVoteId('45', 'first')),
+            { apt: '45', ownerId: 'first', answers: { 1: 'За' }, source: 'paper' });
+    });
+    const own = await assertSucceeds(getDocs(firestore.query(collection(resident, 'polls/paper/votes'),
+        firestore.where('apt', '==', '45'))));
+    assert.equal(own.size, 1);
+
+    const batch = writeBatch(resident);
+    batch.set(doc(resident, 'apartments/45/owner_changes/one'),
+        { before: [], after: [], reason: 'спадщина', status: 'pending', createdAt: serverTimestamp() });
+    batch.update(doc(resident, 'apartments/45'), { ownersStatus: 'review', ownersConfirmedBy: 'apt' });
+    await assertSucceeds(batch.commit());
+});
+
 test('межі часу голосування залишаються чинними, звичайні опитування працюють', async () => {
     await seed();
     const admin = env.authenticatedContext('admin', { email: 'board@uspih-25.com' }).firestore();
@@ -281,6 +300,9 @@ test('завершення зборів з браузера рахує влас�
     assert.equal(poll.quorum.totalOwners, 2);
     assert.equal(poll.quorum.votedOwners, 2);
     assert.equal(poll.quorum.votedArea, 80);
+    // Мешканець читає офіційний підсумок із самих зборів.
+    assert.equal(poll.results['1'].baseOwners, 2);
+    assert.equal(typeof poll.results['1'].accepted, 'boolean');
     assert.equal((await getDocs(collection(db, 'messages'))).size, 1);
     const messageRef = doc(db, 'messages/meeting-results_action-meeting');
     const message = (await getDoc(messageRef)).data();

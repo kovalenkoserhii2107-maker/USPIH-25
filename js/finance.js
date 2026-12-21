@@ -110,7 +110,11 @@ export async function loadBalance(apt, apartment) {
         document.getElementById('payBtn')?.addEventListener('click', openPaymentSheet);
     } catch (e) {
         console.error('Баланс:', e);
-        host.innerHTML = '';
+        host.innerHTML = `<div class="card">
+            <p class="list-empty">Не вдалося завантажити баланс</p>
+            <button type="button" class="btn-soft balance-retry">Спробувати ще раз</button>
+        </div>`;
+        host.querySelector('.balance-retry').addEventListener('click', () => loadBalance(apt));
     }
 }
 
@@ -545,7 +549,10 @@ export async function openPaymentSheet() {
     openSheet('paymentPopup');
 }
 
-export function initPayments() {
+export function initPayments(openReceipts) {
+    document.getElementById('balanceHost')?.addEventListener('click', e => {
+        if (e.target.closest('#openReceiptsBtn')) openReceipts?.();
+    });
     document.getElementById('heroAccountBtn')?.addEventListener('click', async function () {
         const acc = session.personalAccount;
         if (!acc) return;

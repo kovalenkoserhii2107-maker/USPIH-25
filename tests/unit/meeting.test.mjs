@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { computeQuorum, questionTally, surveyorAssignments, surveyorFor, ownerVotingRows, ownerVoteId,
-    chairVoteError, chairVoteTally, meetingQuestionTally, meetingSummary, writtenQuestions } from '../../js/meeting.js';
+    chairVoteError, chairVoteTally, meetingQuestionTally, meetingSummary, writtenQuestions,
+    paperCoverage, officialResults, apartmentTally } from '../../js/meeting.js';
 import serverCore from '../../functions/meeting-core.js';
 import { initializeApp, deleteApp } from 'firebase/app';
 import { getFirestore, doc, writeBatch, terminate } from 'firebase/firestore';
@@ -165,4 +166,47 @@ test('старі відповіді квартири читаються разо
     assert.equal(computeQuorum(votes, sharedApartment).votedArea, 64);
     assert.deepEqual(serverCore.questionTally(votes, sharedApartment, 1), tally);
     assert.notEqual(ownerVoteId('1:2', '3'), ownerVoteId('1', '2:3'));
+});
+
+test('паперовий бюлетень: мешканцю лишаються тільки питання без відповіді за всіх співвласників', () => {
+    const owners = [{ id: 'a', name: 'Петренко П. П.' }, { id: 'b', name: 'Сидоренко С. С.' }];
+    const votes = [
+        { apt: '2', ownerId: 'a', answers: { 1: 'За', 2: 'Проти' }, source: 'paper' },
+        { apt: '2', ownerId: 'b', answers: { 1: 'За' }, source: 'paper' },
+        { apt: '3', ownerId: 'c', answers: { 1: 'За', 2: 'За', 3: 'За' }, source: 'paper' }
+    ];
+    const coverage = paperCoverage(votes, '2', owners);
+    assert.equal(coverage(1).full, true);
+    assert.equal(coverage(2).full, false);
+    assert.deepEqual(coverage(2).recorded, [{ name: 'Петренко П. П.', answer: 'Проти' }]);
+    assert.deepEqual(coverage(3), { recorded: [], full: false });
+    // Квартира без внесених співвласників: паперовий голос закриває її цілком.
+    assert.equal(paperCoverage([{ apt: '9', ownerId: 'legacy--0', answers: { 1: 'За' } }], '9', [])(1).full, true);
+});
+
+test('офіційний підсумок для мешканця збігається з підрахунком за співвласниками', () => {
+    const poll = { options: ['Голова', 'Ремонт'] };
+    const votes = [{ apt: '1', answers: { 1: 'За' } }, { apt: '2', answers: { 1: 'Проти' } },
+        { apt: '3', ownerId: 'legacy-іваненко і. і.-0', answers: { 1: 'За' }, source: 'paper' }];
+    const results = officialResults(poll, votes, apartments);
+    const tally = questionTally(votes, apartments, 1);
+    assert.deepEqual(Object.keys(results), ['1']);
+    assert.equal(results['1'].accepted, tally.accepted);
+    assert.equal(results['1'].baseOwners, tally.baseOwners);
+    for (const answer of ['За', 'Проти', 'Утримався']) {
+        assert.equal(results['1'].rows[answer].ownersCount, tally.rows[answer].ownersCount);
+    }
+});
+
+test('попередній підрахунок рахує квартиру один раз', () => {
+    const votes = [
+        { apt: '1', answers: { 1: 'За' } },
+        { apt: '1', ownerId: 'a', answers: { 1: 'Проти' } },
+        { apt: '2', ownerId: 'b', answers: { 1: 'За' } },
+        { apt: '2', ownerId: 'c', answers: { 1: 'Проти' } },
+        { apt: '3', answers: { 1: 'За' } }
+    ];
+    const { counts, mixed } = apartmentTally(votes, 1);
+    assert.deepEqual(counts, { 'За': 1, 'Проти': 1, 'Утримався': 0 });
+    assert.equal(mixed, 1);
 });
