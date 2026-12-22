@@ -9,7 +9,7 @@ import {
     ref as sRef, uploadBytes, getDownloadURL
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 import { escapeHtml, formatDateTime, toast, setBusy, openSheet, closeAllSheets } from './ui.js';
-import { renderAttachments, renderFileManager, getDocKind, docIconSvg } from './attachments.js';
+import { renderAttachments, renderFileManager, getDocKind, docIconSvg, fitUploadLimit } from './attachments.js';
 
 // Статуси: 'new' → 'in_progress' → 'done'. Давні записи мають
 // 'replied' — для правління це те саме, що 'done', тому нормалізуємо
@@ -284,7 +284,7 @@ export function initRequests() {
     });
     const userInput = document.getElementById('userReqFiles');
     userInput?.addEventListener('change', () => {
-        userReqFiles.push(...Array.from(userInput.files));
+        userReqFiles.push(...fitUploadLimit(userInput.files));
         userInput.value = '';
         if (userReqFiles.length > MAX_FILES) {
             userReqFiles = userReqFiles.slice(0, MAX_FILES);

@@ -164,14 +164,6 @@ async function openHomeMode(apt = session.apt) {
         loadOwners(apt), loadUserMessages(apt, session.entrance),
         loadBalance(apt, apartment || undefined), loadExpenses(), loadPowerSchedule()
     ]);
-
-    // Кнопку малює loadBalance, тож слухача вішаємо після нього
-    const receiptsBtn = document.getElementById('openReceiptsBtn');
-    if (receiptsBtn) receiptsBtn.onclick = () => {
-        showScreen('receiptsSection');
-        document.getElementById('topNav').style.display = 'none';
-        loadReceipts();
-    };
     refreshPollsBadge();          // без await: значок не має затримувати кабінет
     refreshRequestsBadge();       // так само — непрочитані відповіді правління
     refreshChatBadge();
@@ -364,7 +356,11 @@ function init() {
     initMessages();
     initRequests();
     initDtek();
-    initPayments();
+    initPayments(() => {
+        showScreen('receiptsSection');
+        document.getElementById('topNav').style.display = 'none';
+        loadReceipts();
+    });
     initNavigation();
     registerServiceWorker();
     initInstallPrompt();

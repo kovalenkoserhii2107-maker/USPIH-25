@@ -244,6 +244,64 @@ export function meetingQuestionTally(poll, votes, apartments, index) {
     return isChairQuestion(index) ? chairVoteTally(poll.chairVote) : questionTally(votes, apartments, index);
 }
 
+/**
+ * Що з порядку денного вже внесено з паперових бюлетенів квартири.
+ *
+ * Паперова відповідь співвласника має перевагу над голосом із застосунку
+ * (див. ownerVotingRows). Тому мешканцю не можна пропонувати голосувати
+ * там, де паперові відповіді є за всіх співвласників: такий голос
+ * записався б у базу, але не потрапив би в підрахунок.
+ */
+export function paperCoverage(votes = [], apt, owners = []) {
+    const paper = votes.filter(vote => vote.ownerId && String(vote.apt) === String(apt));
+    const rows = ownerVotingRows(paper, [{ apt, owners }]);
+    return (index) => {
+        const recorded = rows.map(row => ({ name: row.owner.name || '', answer: answerFor(row.vote, index) }))
+            .filter(item => item.answer);
+        return { recorded, full: recorded.length === rows.length };
+    };
+}
+
+/**
+ * Офіційний підсумок письмового голосування — той самий, що в протоколі.
+ *
+ * Мешканець не читає чужі квартири й не може порахувати співвласників сам,
+ * тому правління фіксує підсумок у самих зборах під час завершення.
+ */
+export function officialResults(poll, votes, apartments) {
+    return Object.fromEntries(writtenQuestions(poll).map(({ index }) => {
+        const tally = questionTally(votes, apartments, index);
+        const rows = Object.fromEntries(MEETING_ANSWERS.map(answer => [answer, {
+            ownersCount: tally.rows[answer].ownersCount, ownersPct: tally.rows[answer].ownersPct
+        }]));
+        return [String(index), { rows, baseOwners: tally.baseOwners, amongPresent: false, accepted: tally.accepted }];
+    }));
+}
+
+/**
+ * Попередній підрахунок без довідника квартир: кожна квартира — один раз,
+ * скільки б паперових документів за неї не було.
+ */
+export function apartmentTally(votes = [], index) {
+    const byApt = new Map();
+    for (const vote of votes) {
+        const answer = answerFor(vote, index);
+        if (!answer) continue;
+        const apt = String(vote.apt);
+        const item = byApt.get(apt) || { paper: new Set(), online: new Set() };
+        (vote.ownerId ? item.paper : item.online).add(answer);
+        byApt.set(apt, item);
+    }
+    const counts = Object.fromEntries(MEETING_ANSWERS.map(answer => [answer, 0]));
+    let mixed = 0;
+    for (const { paper, online } of byApt.values()) {
+        const answers = [...(paper.size ? paper : online)];
+        if (answers.length > 1) mixed++;
+        else if (answers[0] in counts) counts[answers[0]]++;
+    }
+    return { counts, mixed };
+}
+
 /** Той самий підсумок для картки, оголошення та протоколу. */
 export function meetingSummary(poll, votes, apartments) {
     return agendaOf(poll).map((question, index) => {

@@ -3722,6 +3722,14 @@ select.field-input {
     background: rgba(255, 149, 0, 0.12); border-radius: var(--r-sm);
     font-size: 13px; font-weight: 600; color: #A85B00; line-height: 1.35;
 }
+/* Паперовий бюлетень квартири: що вже внесено правлінням */
+.meeting-paper {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 10px 12px; margin-bottom: 12px;
+    background: rgba(0, 122, 255, 0.08); border-radius: var(--r-sm);
+    font-size: 13px; line-height: 1.4;
+}
+.meeting-paper ul { margin: 0; padding-left: 18px; }
 /* Проєкт рішення під питанням: за що саме голосує мешканець */
 .meeting-q-draft {
     font-size: 13px; color: var(--ink-2); line-height: 1.4;

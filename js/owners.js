@@ -3,14 +3,14 @@
 // ============================================================
 import { db, storage, session, currentApt } from './firebase.js';
 import {
-    collection, getDocs, doc, addDoc, updateDoc, serverTimestamp, writeBatch
+    collection, getDocs, doc, updateDoc, serverTimestamp, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import {
     ref as sRef, uploadBytes, getDownloadURL
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 import { escapeHtml, getInitials, avatarGradient, avatarColors, toast, confirmDialog,
          promptDialog, setBusy, normName } from './ui.js';
-import { renderAttachments, renderFileManager, fileNameFromUrl } from './attachments.js';
+import { renderAttachments, renderFileManager, fileNameFromUrl, fitUploadLimit } from './attachments.js';
 
 const PRESETS = ['1/1', '1/2', '1/3', '1/4', '2/3', '1/5'];
 
@@ -101,8 +101,25 @@ async function renderProposed(apt) {
     }
 }
 
+let loadedList = '';    // чий список зараз у картках і в якому блоці
+
+/** Є правки, яких ще немає в базі: заявку не надіслано або форма відкрита. */
+function hasUnsavedWork() {
+    return dirty
+        || Boolean(container().querySelector('.owner-card .edit-mode:not([hidden])'))
+        || Boolean(document.getElementById(`${hostId}Docs`)?.querySelector('.d-info'));
+}
+
 export async function loadOwners(apt) {
     const host = container();
+    // «Потягнути, щоб оновити» перечитує весь кабінет — набране не стираємо.
+    const list = `${hostId}:${apt}`;
+    if (!isBoardEditing() && list === loadedList && host.querySelector('.owner-card') && hasUnsavedWork()) {
+        updateOwnersCount();
+        renderOwnersStatus();
+        return;
+    }
+    loadedList = list;
     host.innerHTML = '';
     dirty = false;
 
@@ -557,7 +574,7 @@ function renderDocs(mode, note = '') {
         (idx) => { shared.pending.splice(idx, 1); chips(); });
     chips();
     const files = host.querySelector('.d-files');
-    files.addEventListener('change', () => { shared.pending.push(...Array.from(files.files)); files.value = ''; chips(); });
+    files.addEventListener('change', () => { shared.pending.push(...fitUploadLimit(files.files)); files.value = ''; chips(); });
     host.querySelector('[data-docs="cancel"]').addEventListener('click', () => {
         Object.assign(shared, before);
         renderDocs('view');
@@ -680,17 +697,21 @@ export async function submitOwnerChanges(reason) {
                  docInfo: o.docInfo || '', fileUrls: o.fileUrls || '' };
     });
 
-    await addDoc(collection(db, 'apartments', apt, 'owner_changes'), {
+    // Разом або ніяк: заявка без статусу «на розгляді» виглядала б як
+    // ненадіслана, і мешканець відправив би її вдруге.
+    const batch = writeBatch(db);
+    batch.set(doc(collection(db, 'apartments', apt, 'owner_changes')), {
         before,
         after: after.map(p => p.data),
         reason,
         status: 'pending',
         createdAt: serverTimestamp()
     });
-    await updateDoc(doc(db, 'apartments', apt), {
+    batch.update(doc(db, 'apartments', apt), {
         ownersStatus: 'review',
         ownersConfirmedBy: 'apt'
     });
+    await batch.commit();
 }
 
 // ------------------------------------------------------------

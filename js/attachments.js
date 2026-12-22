@@ -3,9 +3,26 @@
 // та переглядач документів. Використовується і в повідомленнях,
 // і у зверненнях, і в картках співвласників.
 // ============================================================
-import { escapeHtml, formatFileSize, lockScroll, unlockScroll, safeFileUrl } from './ui.js';
+import { escapeHtml, formatFileSize, lockScroll, unlockScroll, safeFileUrl, safeHref, toast } from './ui.js';
 
 const IMAGE_EXT = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif', 'bmp'];
+
+/** Ліміт сховища для файлів мешканця (storage.rules: менше 15 МБ). */
+export const MAX_UPLOAD_MB = 15;
+
+/**
+ * Відсіює файли, які сховище не прийме, і називає їх. Без цього мешканець
+ * бачив лише «Помилка надсилання» вже після спроби й не знав причини.
+ */
+export function fitUploadLimit(files) {
+    const all = Array.from(files || []);
+    const fit = all.filter(f => f.size < MAX_UPLOAD_MB * 1024 * 1024);
+    if (fit.length < all.length) {
+        const names = all.filter(f => !fit.includes(f)).map(f => f.name).join(', ');
+        toast(`Завеликий файл: ${names}. Можна до ${MAX_UPLOAD_MB} МБ`, 'error');
+    }
+    return fit;
+}
 
 export function getFileExt(name) {
     if (!name) return '';
@@ -210,7 +227,7 @@ export function openDocViewer(docFile) {
         body.innerHTML = `<div class="doc-viewer-generic">
                 <span class="file-icon icon-${kind} file-icon-lg">${docIconSvg(kind)}</span>
                 <p>Перегляд цього типу файлів у застосунку недоступний.</p>
-                <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn-primary-inline">Відкрити файл</a>
+                <a href="${escapeHtml(safeHref(url))}" target="_blank" rel="noopener" class="btn-primary-inline">Відкрити файл</a>
             </div>`;
     }
 

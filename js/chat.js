@@ -28,7 +28,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 import { escapeHtml, toast, setBusy, confirmDialog, safeFileUrl } from './ui.js';
 import {
-    renderFileManager, openGallery, isImageFile, openDocViewer, getDocKind, docIconSvg
+    renderFileManager, openGallery, isImageFile, openDocViewer, getDocKind, docIconSvg, fitUploadLimit
 } from './attachments.js';
 
 /**
@@ -1226,7 +1226,7 @@ export function initChat() {
 
     document.getElementById('chatFiles')?.addEventListener('change', () => {
         const files = document.getElementById('chatFiles');
-        pendingFiles.push(...Array.from(files.files));
+        pendingFiles.push(...fitUploadLimit(files.files));
         files.value = '';
         if (pendingFiles.length > MAX_FILES) {
             pendingFiles = pendingFiles.slice(0, MAX_FILES);
