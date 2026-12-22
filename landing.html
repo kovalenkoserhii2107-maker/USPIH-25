@@ -3,621 +3,349 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Кабінет ОСББ — увесь будинок в одному застосунку</title>
-    <meta name="description" content="Застосунок для ОСББ. Мешканці бачать баланс і платять за хвилину, правління погоджує витрати й підписує платежі з телефона, бухгалтерію система веде майже сама: виписка ПриватБанку, документи, зарплата, звіти для податкової.">
-    <meta name="theme-color" content="#EEF2F7">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' mailto:">
+    <title>Кабінет ОСББ — облік, оплати й голосування вашого будинку</title>
+    <meta name="description" content="Застосунок для ОСББ: баланс і квитанції мешканців, виписка ПриватБанку по квартирах, погодження витрат, зарплата, звіти й загальні збори. Демо без реєстрації.">
+    <meta name="theme-color" content="#173A8F">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="uk_UA">
-    <meta property="og:title" content="Кабінет ОСББ — увесь будинок в одному застосунку">
-    <meta property="og:description" content="Мешканцям — баланс, оплата й голосування. Правлінню — рішення й підпис платежів. Бухгалтеру — банк, документи, зарплата й звіти без рутини.">
+    <meta property="og:title" content="Кабінет ОСББ — увесь будинок видно одразу">
+    <meta property="og:description" content="Мешканцям — баланс і голосування, голові — рішення з телефона, бухгалтеру — банк, документи й звіти.">
     <meta property="og:url" content="https://kovalenkoserhii2107-maker.github.io/USPIH-25/landing.html">
-    <meta property="og:image" content="https://kovalenkoserhii2107-maker.github.io/USPIH-25/assets/landing/board-overview.webp">
-    <meta property="og:image:alt" content="Панель правління ОСББ: що зробити сьогодні">
+    <meta property="og:image" content="https://kovalenkoserhii2107-maker.github.io/USPIH-25/assets/landing/og.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Кабінет ОСББ: фасад будинку, де кожне вікно — квартира">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="https://kovalenkoserhii2107-maker.github.io/USPIH-25/landing.html">
     <link rel="icon" type="image/png" href="assets/icons/icon-192x192.png">
-    <link rel="preload" as="image" href="assets/landing/res-home.webp" type="image/webp">
-    <link rel="stylesheet" href="style-landing.css">
-    <script src="js/landing.js" defer></script>
+    <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/sofia-sans-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style-landing.css?v=2">
+    <script src="js/landing.js?v=2" defer></script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "Кабінет ОСББ", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "uk", "url": "https://kovalenkoserhii2107-maker.github.io/USPIH-25/landing.html", "description": "Застосунок для ОСББ: облік, оплати, погодження витрат, звіти й загальні збори."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Застосунок сам відправляє гроші?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. Бухгалтер створює платіж, він зʼявляється в Приват24, і голова підписує його своїм електронним підписом. Те, що оплата пройшла, підтверджує банківська виписка."}}, {"@type": "Question", "name": "З якими банками працює?", "acceptedAnswer": {"@type": "Answer", "text": "Автоматична виписка й підготовка платежів зараз працюють із ПриватБанком. Мешканці платять із будь-якого банку за реквізитами ОСББ."}}, {"@type": "Question", "name": "Мешканцям старшого віку буде складно?", "acceptedAnswer": {"@type": "Answer", "text": "Для входу потрібні номер квартири й пароль. На головному екрані видно суму до сплати й кнопку «Сплатити». Кому зручніше папір, той отримує квитанцію з QR."}}, {"@type": "Question", "name": "Потрібно щось встановлювати?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. Усе працює в браузері на телефоні й компʼютері. За бажання застосунок додається значком на головний екран."}}, {"@type": "Question", "name": "Чи бачать мешканці дані інших квартир?", "acceptedAnswer": {"@type": "Answer", "text": "Баланс, оплати, співвласників і звернення квартири бачить лише вона сама та команда ОСББ. Спільне для будинку видно всім мешканцям: оголошення, чат, документи, звіт про витрати, залишок на рахунку й голосування, зокрема голоси квартир."}}, {"@type": "Question", "name": "Можна перенести облік з іншої програми?", "acceptedAnswer": {"@type": "Answer", "text": "Так: квартири й власників, залишки рахунків, борги та переплати на дату переходу. Перед запуском разом звіряємо суми."}}, {"@type": "Question", "name": "Можна поєднати паперові й електронні голоси?", "acceptedAnswer": {"@type": "Answer", "text": "Так. Бланки друкуються із застосунку, паперові голоси вносить правління, електронні надходять із кабінетів. Підсумок і протокол формуються разом."}}]}]}</script>
 </head>
-<body>
+<body class="landing">
     <a class="skip-link" href="#main">Перейти до вмісту</a>
-    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 
-    <svg class="sprite" aria-hidden="true" focusable="false">
-        <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
-        <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-        <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
-        <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></symbol>
-        <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10h18M12 3 3 8h18zM5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></symbol>
-        <symbol id="i-pay" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></symbol>
-        <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
-        <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
-        <symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a5 5 0 0 1 3 4.5v1"/></symbol>
-        <symbol id="i-report" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/></symbol>
-        <symbol id="i-plan" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/></symbol>
-        <symbol id="i-vote" viewBox="0 0 24 24"><path d="M4 13h16v7H4zM7 13l2-8h6l2 8"/><path d="m10 8.5 1.5 1.5L14 7"/></symbol>
-        <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></symbol>
-        <symbol id="i-debt" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.5l3.5 2"/></symbol>
-        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 2.9 8.3 7 10 4.1-1.7 7-5.5 7-10V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
-        <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
-        <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
-        <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9"/></symbol>
-        <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></symbol>
-        <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8.5 14.5A6 6 0 1 1 15.5 14.5c-.6.5-1 1.2-1 2H9.5c0-.8-.4-1.5-1-2z"/></symbol>
-        <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h11v4"/><rect x="4" y="9" width="17" height="11" rx="2.5"/><path d="M16.5 14.5h.01"/></symbol>
-        <symbol id="i-sign" viewBox="0 0 24 24"><path d="M4 20h16M6 16l9.5-9.5a2.1 2.1 0 0 1 3 3L9 19l-4 1z"/></symbol>
-        <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/></symbol>
-        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-        <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
-        <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-    </svg>
-
-    <!-- ============ ШАПКА ============ -->
     <header class="site-header">
         <div class="wrap header-inner">
-            <a class="brand" href="landing.html" aria-label="Кабінет ОСББ — на початок сторінки">
-                <img src="assets/icons/icon-192x192.png" width="40" height="40" alt="">
-                <span><b>Кабінет ОСББ</b><small>Будинок. Люди. Порядок.</small></span>
-            </a>
+            <a class="brand" href="#main"><img src="assets/icons/icon-192x192.png" width="36" height="36" alt=""><span>Кабінет ОСББ</span></a>
             <nav class="site-nav" id="siteNav" aria-label="Розділи сторінки">
-                <a href="#roles">Для кого</a>
-                <a href="demo.html">Демо</a>
-                <a href="#flow">Як це працює</a>
+                <a href="#roles">Кабінети</a>
+                <a href="#money">Гроші</a>
                 <a href="#features">Можливості</a>
-                <a href="#trust">Безпека</a>
-                <a href="#start">Запуск</a>
+                <a href="#start">Перехід</a>
                 <a href="#faq">Питання</a>
+                <a class="nav-login" href="index.html">Увійти</a>
             </nav>
-            <a class="btn btn-quiet header-login" href="index.html">Увійти</a>
-            <a class="btn btn-dark header-cta" href="#contact">Підключити будинок</a>
-            <button class="menu-btn" type="button" aria-label="Меню" aria-expanded="false" aria-controls="siteNav">
-                <svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg>
-            </button>
+            <a class="btn btn-enamel header-cta" href="#contact">Залишити заявку</a>
+            <button class="menu-btn" type="button" aria-expanded="false" aria-controls="siteNav">Меню</button>
         </div>
     </header>
 
     <main id="main">
-        <!-- ============ ПЕРШИЙ ЕКРАН ============ -->
         <section class="hero" aria-labelledby="hero-title">
-            <div class="wrap hero-inner">
+            <div class="wrap hero-grid">
                 <div class="hero-copy">
-                    <p class="chip"><i aria-hidden="true"></i>Створено й щодня працює в ОСББ «Успіх-25»</p>
-                    <h1 id="hero-title"><span class="nw">Увесь будинок —</span> <span class="grad">в одному застосунку.</span></h1>
-                    <p class="hero-lead">Мешканці бачать свій баланс і платять за хвилину. Правління погоджує витрати з телефона. А бухгалтерію система веде майже сама — від виписки банку до звіту в податкову.</p>
+                    <h1 id="hero-title">Увесь будинок видно одразу</h1>
+                    <p class="hero-lead">Застосунок для ОСББ. Мешканці бачать свій баланс і платять зі свого банку, голова погоджує витрати з телефона, а виписка ПриватБанку сама розноситься по квартирах.</p>
                     <div class="hero-actions">
-                        <a class="btn btn-dark btn-lg" href="#contact">Підключити свій будинок</a>
-                        <a class="btn btn-light btn-lg" href="demo.html">Спробувати демо — без реєстрації</a>
+                        <a class="btn btn-lamp btn-lg" href="demo.html">Спробувати демо</a>
+                        <a class="btn btn-ghost btn-lg" href="#contact">Залишити заявку</a>
                     </div>
-                    <ul class="hero-points">
-                        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Працює в браузері — нічого встановлювати</li>
-                        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Жодна гривня не піде без підпису голови</li>
-                        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Перший місяць — у тестовій копії, без ризику</li>
-                    </ul>
+                    <p class="hero-note">Демо без реєстрації, на вигаданому будинку. Застосунок створений і щодня працює в ОСББ «Успіх-25».</p>
                 </div>
-
-                <div class="hero-scene" aria-hidden="true">
-                    <div class="win hero-win">
-                        <div class="win-bar">
-                            <span class="win-brand"><img src="assets/icons/icon-192x192.png" width="22" height="22" alt="">Успіх-25</span>
-                            <div class="win-nav"><b>Сьогодні</b><span>Рішення<em>3</em></span><span>Місяць</span><span>Банк</span><span>Платежі</span><span>Документи</span><span>Зарплата</span><span>Звіти</span></div>
-                        </div>
-                        <div class="win-body">
-                            <div class="win-h"><b>Доброго ранку</b><small>Ось що важливо сьогодні</small></div>
-                            <div class="win-grid">
-                                <div class="v-card v-focus">
-                                    <small>Головне зараз</small>
-                                    <b>Підтвердити 3 оплати з банку</b>
-                                    <p>Система вже знайшла квартири — лишилося натиснути «Так»</p>
-                                    <span class="v-btn">Почати</span>
-                                </div>
-                                <div class="v-card v-cash">
-                                    <small>На рахунках будинку</small>
-                                    <b>443 650 грн</b>
-                                    <div class="v-bars"><i style="--h:34%"></i><i style="--h:48%"></i><i style="--h:40%"></i><i style="--h:62%"></i><i style="--h:55%"></i><i style="--h:74%"></i><i style="--h:66%"></i><i style="--h:88%"></i><i style="--h:80%"></i><i style="--h:100%"></i></div>
-                                </div>
-                                <div class="v-card v-pulse">
-                                    <div><small>Рішення</small><b>3</b></div>
-                                    <div class="is-warn"><small>На підписі</small><b>1</b></div>
-                                    <div><small>До оплати</small><b>5</b></div>
-                                    <div><small>Звіт у податкову</small><b>до 20.11</b></div>
-                                </div>
-                                <div class="v-card v-ring">
-                                    <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><circle class="v-ring-val" cx="22" cy="22" r="18" pathLength="100"/></svg>
-                                    <div><small>Внески за місяць</small><b>87% зібрано</b></div>
-                                </div>
-                                <div class="v-card v-steps">
-                                    <small>Закриття жовтня · 9 з 11 кроків</small>
-                                    <div class="v-segs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="is-now"></i><i class="is-next"></i></div>
-                                </div>
-                            </div>
-                        </div>
+                <figure class="house" data-view="pay">
+                    <div class="lens" role="group" aria-label="Що показати на будинку">
+                        <button type="button" data-lens="pay" aria-pressed="true">Оплати</button>
+                        <button type="button" data-lens="req" aria-pressed="false">Звернення</button>
+                        <button type="button" data-lens="vote" aria-pressed="false">Збори</button>
                     </div>
-                    <div class="device phone hero-phone">
-                        <img src="assets/landing/res-home.webp" width="600" height="1299" alt="" fetchpriority="high">
+                    <p class="house-sum" aria-live="polite" data-pay="За січень сплатили 28 із 36 квартир, 2 мають борг" data-req="3 відкриті звернення" data-vote="Проголосували власники 76% площі, «за» — 71% площі">За січень сплатили 28 із 36 квартир, 2 мають борг</p>
+                    <div class="building">
+                        <div class="windows" role="group" aria-label="Фасад: 9 поверхів по 4 квартири. Стрілки переходять між вікнами.">
+                            <button type="button" class="win" data-n="33" data-floor="9" data-pay="paid" data-req="none" data-vote="wait" data-pay-text="Січень сплачено: 436,10 грн." data-req-text="Відкритих звернень немає." data-vote-text="Ще не проголосували." aria-label="Квартира 33. Січень сплачено: 436,10 грн.">33</button><button type="button" class="win" data-n="34" data-floor="9" data-pay="due" data-req="none" data-vote="yes" data-pay-text="Ще не сплачено за січень: 615,44 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 34. Ще не сплачено за січень: 615,44 грн.">34</button><button type="button" class="win" data-n="35" data-floor="9" data-pay="paid" data-req="none" data-vote="wait" data-pay-text="Січень сплачено: 525,28 грн." data-req-text="Відкритих звернень немає." data-vote-text="Ще не проголосували." aria-label="Квартира 35. Січень сплачено: 525,28 грн.">35</button><button type="button" class="win" data-n="36" data-floor="9" data-pay="paid" data-req="none" data-vote="yes" data-pay-text="Січень сплачено: 697,76 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 36. Січень сплачено: 697,76 грн.">36</button>
+                            <button type="button" class="win" data-n="29" data-floor="8" data-pay="debt" data-req="none" data-vote="wait" data-pay-text="Борг за 3 місяці: 1 308,30 грн." data-req-text="Відкритих звернень немає." data-vote-text="Ще не проголосували." aria-label="Квартира 29. Борг за 3 місяці: 1 308,30 грн.">29</button><button type="button" class="win" data-n="30" data-floor="8" data-pay="paid" data-req="none" data-vote="yes" data-pay-text="Січень сплачено: 615,44 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 30. Січень сплачено: 615,44 грн.">30</button><button type="button" class="win" data-n="31" data-floor="8" data-pay="paid" data-req="open" data-vote="yes" data-pay-text="Січень сплачено: 525,28 грн." data-req-text="Протікає дах над кухнею. Нове звернення." data-vote-text="Проголосували за." aria-label="Квартира 31. Січень сплачено: 525,28 грн.">31</button><button type="button" class="win" data-n="32" data-floor="8" data-pay="paid" data-req="none" data-vote="yes" data-pay-text="Січень сплачено: 697,76 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 32. Січень сплачено: 697,76 грн.">32</button>
+                            <button type="button" class="win" data-n="25" data-floor="7" data-pay="paid" data-req="none" data-vote="yes" data-pay-text="Січень сплачено: 436,10 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 25. Січень сплачено: 436,10 грн.">25</button><button type="button" class="win" data-n="26" data-floor="7" data-pay="due" data-req="none" data-vote="yes" data-pay-text="Ще не сплачено за січень: 615,44 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 26. Ще не сплачено за січень: 615,44 грн.">26</button><button type="button" class="win" data-n="27" data-floor="7" data-pay="paid" data-req="none" data-vote="wait" data-pay-text="Січень сплачено: 525,28 грн." data-req-text="Відкритих звернень немає." data-vote-text="Ще не проголосували." aria-label="Квартира 27. Січень сплачено: 525,28 грн.">27</button><button type="button" class="win" data-n="28" data-floor="7" data-pay="paid" data-req="none" data-vote="yes" data-pay-text="Січень сплачено: 697,76 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 28. Січень сплачено: 697,76 грн.">28</button>
+                            <button type="button" class="win" data-n="21" data-floor="6" data-pay="paid" data-req="none" data-vote="yes" data-pay-text="Січень сплачено: 436,10 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 21. Січень сплачено: 436,10 грн.">21</button><button type="button" class="win" data-n="22" data-floor="6" data-pay="paid" data-req="none" data-vote="no" data-pay-text="Січень сплачено: 615,44 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували проти." aria-label="Квартира 22. Січень сплачено: 615,44 грн.">22</button><button type="button" class="win" data-n="23" data-floor="6" data-pay="paid" data-req="none" data-vote="yes" data-pay-text="Січень сплачено: 525,28 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 23. Січень сплачено: 525,28 грн.">23</button><button type="button" class="win" data-n="24" data-floor="6" data-pay="paid" data-req="none" data-vote="wait" data-pay-text="Січень сплачено: 697,76 грн." data-req-text="Відкритих звернень немає." data-vote-text="Ще не проголосували." aria-label="Квартира 24. Січень сплачено: 697,76 грн.">24</button>
+                            <button type="button" class="win" data-n="17" data-floor="5" data-pay="paid" data-req="none" data-vote="yes" data-pay-text="Січень сплачено: 436,10 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 17. Січень сплачено: 436,10 грн.">17</button><button type="button" class="win" data-n="18" data-floor="5" data-pay="paid" data-req="none" data-vote="wait" data-pay-text="Січень сплачено: 615,44 грн." data-req-text="Відкритих звернень немає." data-vote-text="Ще не проголосували." aria-label="Квартира 18. Січень сплачено: 615,44 грн.">18</button><button type="button" class="win" data-n="19" data-floor="5" data-pay="due" data-req="none" data-vote="yes" data-pay-text="Ще не сплачено за січень: 525,28 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 19. Ще не сплачено за січень: 525,28 грн.">19</button><button type="button" class="win" data-n="20" data-floor="5" data-pay="paid" data-req="none" data-vote="yes" data-pay-text="Січень сплачено: 697,76 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 20. Січень сплачено: 697,76 грн.">20</button>
+                            <button type="button" class="win" data-n="13" data-floor="4" data-pay="paid" data-req="none" data-vote="yes" data-pay-text="Січень сплачено: 436,10 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 13. Січень сплачено: 436,10 грн.">13</button><button type="button" class="win is-picked" data-n="14" data-floor="4" data-pay="debt" data-req="open" data-vote="wait" data-pay-text="Борг за 3 місяці: 1 846,32 грн." data-req-text="Тече стояк у ванній. Уже в роботі." data-vote-text="Ще не проголосували." aria-label="Квартира 14. Борг за 3 місяці: 1 846,32 грн.">14</button><button type="button" class="win" data-n="15" data-floor="4" data-pay="paid" data-req="none" data-vote="yes" data-pay-text="Січень сплачено: 525,28 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 15. Січень сплачено: 525,28 грн.">15</button><button type="button" class="win" data-n="16" data-floor="4" data-pay="paid" data-req="none" data-vote="yes" data-pay-text="Січень сплачено: 697,76 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 16. Січень сплачено: 697,76 грн.">16</button>
+                            <button type="button" class="win" data-n="9" data-floor="3" data-pay="paid" data-req="open" data-vote="yes" data-pay-text="Січень сплачено: 436,10 грн." data-req-text="Не працює домофон. Нове звернення." data-vote-text="Проголосували за." aria-label="Квартира 9. Січень сплачено: 436,10 грн.">9</button><button type="button" class="win" data-n="10" data-floor="3" data-pay="paid" data-req="none" data-vote="yes" data-pay-text="Січень сплачено: 615,44 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 10. Січень сплачено: 615,44 грн.">10</button><button type="button" class="win" data-n="11" data-floor="3" data-pay="paid" data-req="none" data-vote="wait" data-pay-text="Січень сплачено: 525,28 грн." data-req-text="Відкритих звернень немає." data-vote-text="Ще не проголосували." aria-label="Квартира 11. Січень сплачено: 525,28 грн.">11</button><button type="button" class="win" data-n="12" data-floor="3" data-pay="due" data-req="none" data-vote="yes" data-pay-text="Ще не сплачено за січень: 697,76 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 12. Ще не сплачено за січень: 697,76 грн.">12</button>
+                            <button type="button" class="win" data-n="5" data-floor="2" data-pay="paid" data-req="none" data-vote="no" data-pay-text="Січень сплачено: 436,10 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували проти." aria-label="Квартира 5. Січень сплачено: 436,10 грн.">5</button><button type="button" class="win" data-n="6" data-floor="2" data-pay="paid" data-req="none" data-vote="yes" data-pay-text="Січень сплачено: 615,44 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 6. Січень сплачено: 615,44 грн.">6</button><button type="button" class="win" data-n="7" data-floor="2" data-pay="due" data-req="none" data-vote="yes" data-pay-text="Ще не сплачено за січень: 8,56 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 7. Ще не сплачено за січень: 8,56 грн.">7</button><button type="button" class="win" data-n="8" data-floor="2" data-pay="paid" data-req="none" data-vote="yes" data-pay-text="Січень сплачено: 697,76 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 8. Січень сплачено: 697,76 грн.">8</button>
+                            <button type="button" class="win" data-n="1" data-floor="1" data-pay="paid" data-req="none" data-vote="yes" data-pay-text="Січень сплачено: 436,10 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 1. Січень сплачено: 436,10 грн.">1</button><button type="button" class="win" data-n="2" data-floor="1" data-pay="paid" data-req="none" data-vote="yes" data-pay-text="Січень сплачено: 615,44 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 2. Січень сплачено: 615,44 грн.">2</button><button type="button" class="win" data-n="3" data-floor="1" data-pay="due" data-req="none" data-vote="wait" data-pay-text="Ще не сплачено за січень: 525,28 грн." data-req-text="Відкритих звернень немає." data-vote-text="Ще не проголосували." aria-label="Квартира 3. Ще не сплачено за січень: 525,28 грн.">3</button><button type="button" class="win" data-n="4" data-floor="1" data-pay="paid" data-req="none" data-vote="yes" data-pay-text="Січень сплачено: 697,76 грн." data-req-text="Відкритих звернень немає." data-vote-text="Проголосували за." aria-label="Квартира 4. Січень сплачено: 697,76 грн.">4</button>
+                        </div>
+                        <div class="entrance" aria-hidden="true"><span class="plate"><small>вул. Каштанова</small>7/2</span><span class="door"></span></div>
                     </div>
-                    <div class="float float-1"><span class="float-ico is-ok"><svg class="ico"><use href="#i-check"/></svg></span><span><b>Оплату зараховано</b><small>кв. 7 · система знайшла сама</small></span></div>
-                    <div class="float float-2"><span class="float-ico"><svg class="ico"><use href="#i-sign"/></svg></span><span><b>Платіж чекає підпису</b><small>голова підписує в Приват24</small></span></div>
-                </div>
-            </div>
-
-            <div class="wrap">
-                <ul class="proof">
-                    <li><b>щогодини</b><span>виписка банку приходить сама — оплати розносяться по квартирах</span></li>
-                    <li><b>0 грн</b><span>піде з рахунку будинку без підпису голови правління</span></li>
-                    <li><b>11 кроків</b><span>закриття місяця — система веде й перевіряє кожен</span></li>
-                    <li><b>3 кабінети</b><span>мешканець, правління й бухгалтер бачать одні й ті самі дані</span></li>
-                </ul>
+                    <div class="legend">
+                        <ul data-for="pay"><li class="k-paid">сплачено</li><li class="k-due">чекаємо</li><li class="k-debt">борг</li></ul>
+                        <ul data-for="req"><li class="k-req">є звернення</li><li class="k-due">спокійно</li></ul>
+                        <ul data-for="vote"><li class="k-paid">за</li><li class="k-debt">проти</li><li class="k-due">ще не голосували</li></ul>
+                    </div>
+                    <p class="picked" id="picked" aria-live="polite"><b>Квартира 14, 4-й поверх</b> <span>Борг за 3 місяці: 1 846,32 грн.</span></p>
+                    <figcaption>Приклад: одна парадна вигаданого будинку. Натисніть на вікно.</figcaption>
+                </figure>
             </div>
         </section>
 
-        <!-- ============ ДЛЯ КОГО ============ -->
-        <section id="roles" class="section roles" aria-labelledby="roles-title">
+        <section class="section roles" id="roles" aria-labelledby="roles-title">
             <div class="wrap">
-                <div class="section-head">
-                    <p class="eyebrow">Для кого</p>
-                    <h2 id="roles-title">Оберіть, хто ви — <span class="dim">покажемо головне.</span></h2>
+                <h2 id="roles-title">Три кабінети, одні дані</h2>
+                <p class="section-lead">Голова, бухгалтер і мешканець дивляться на той самий будинок, і кожен бачить свою роботу.</p>
+                <div class="role-tabs" role="tablist" aria-label="Оберіть кабінет">
+                    <button type="button" role="tab" class="role-tab" id="tab-board" data-role="board" aria-controls="roles-board" aria-selected="true">Голова правління</button>
+                    <button type="button" role="tab" class="role-tab" id="tab-acc" data-role="acc" aria-controls="roles-acc" aria-selected="false" tabindex="-1">Бухгалтер</button>
+                    <button type="button" role="tab" class="role-tab" id="tab-res" data-role="res" aria-controls="roles-res" aria-selected="false" tabindex="-1">Мешканець</button>
                 </div>
 
-                <div class="role-tabs" role="tablist" aria-label="Кабінети застосунку">
-                    <button class="role-tab" role="tab" id="tab-board" aria-controls="panel-board" aria-selected="true" type="button" data-role="board">
-                        <svg class="ico" aria-hidden="true"><use href="#i-sign"/></svg><span><b>Правління</b><small>Рішення й контроль</small></span>
-                    </button>
-                    <button class="role-tab" role="tab" id="tab-acc" aria-controls="panel-acc" aria-selected="false" tabindex="-1" type="button" data-role="acc">
-                        <svg class="ico" aria-hidden="true"><use href="#i-report"/></svg><span><b>Бухгалтер</b><small>Облік без рутини</small></span>
-                    </button>
-                    <button class="role-tab" role="tab" id="tab-res" aria-controls="panel-res" aria-selected="false" tabindex="-1" type="button" data-role="res">
-                        <svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span><b>Мешканець</b><small>Усе про квартиру</small></span>
-                    </button>
-                </div>
-
-                <!-- Правління -->
-                <div class="role-panel is-board" role="tabpanel" id="panel-board" aria-labelledby="tab-board">
+                <div class="role-panel" role="tabpanel" id="roles-board" aria-labelledby="tab-board">
                     <div class="role-copy">
-                        <h3>Бачите весь будинок і вирішуєте з телефона.</h3>
-                        <p class="role-was"><b>Було:</b> платежі «на довірі», папки з протоколами, дзвінки «а коли зробите?».</p>
-                        <ul class="benefits">
-                            <li><span class="b-ico"><svg class="ico" aria-hidden="true"><use href="#i-sign"/></svg></span><div><b>Гроші — лише під вашим підписом</b><p>Бухгалтер готує платіж, а банк проводить його тільки після вашого електронного підпису в Приват24.</p></div></li>
-                            <li><span class="b-ico"><svg class="ico" aria-hidden="true"><use href="#i-plan"/></svg></span><div><b>Що чекає рішення — на першому екрані</b><p>Рахунки на погодження, платежі на підпис, звернення мешканців — одним списком, із сповіщенням на телефон.</p></div></li>
-                            <li><span class="b-ico"><svg class="ico" aria-hidden="true"><use href="#i-vote"/></svg></span><div><b>Загальні збори без біганини</b><p>Порядок денний, електронні й паперові голоси, кворум рахується сам, протокол — готовий.</p></div></li>
-                            <li><span class="b-ico"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg></span><div><b>Мешканці вас чують</b><p>Оголошення, опитування, відповіді на звернення й чат будинку — в одному місці, а не в десяти групах.</p></div></li>
-                            <li><span class="b-ico"><svg class="ico" aria-hidden="true"><use href="#i-debt"/></svg></span><div><b>Борги й звіт перед людьми</b><p>Хто винен і скільки, вимоги й судові накази за шаблоном. Кошторис і його виконання мешканці бачать самі.</p></div></li>
-                        </ul>
-                        <a class="role-demo" href="demo.html?role=chair">Спробувати в демо як голова правління <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                        <h3>Бачите, що чекає саме на вас</h3>
+                        <dl class="points">
+                            <div><dt>Платежі на підпис</dt><dd>Бухгалтер готує платіж, ви підписуєте його в Приват24. Сам застосунок гроші не відправляє.</dd></div>
+                            <div><dt>Погодження витрат</dt><dd>Рахунок, договір і ліміт перед очима. Постачальника можна перевірити в ЄДР через Приват24 або YouScore.</dd></div>
+                            <div><dt>Загальні збори</dt><dd>Порядок денний, електронні й паперові голоси, підрахунок за площею та протокол.</dd></div>
+                            <div><dt>Звʼязок із будинком</dt><dd>Звернення з фото, оголошення, опитування й спільний чат замість десяти груп.</dd></div>
+                        </dl>
+                        <a class="text-link" href="demo.html?role=chair">Відкрити демо як голова</a>
                     </div>
-                    <div class="role-visual">
-                        <div class="device laptop rv-laptop">
-                            <div class="laptop-screen"><img src="assets/landing/board-meetings.webp" width="1600" height="1000" alt="Панель правління: загальні збори з кворумом і рішеннями" loading="lazy"></div>
-                            <div class="laptop-base"></div>
-                        </div>
-                        <div class="device phone rv-phone"><img src="assets/landing/board-phone.webp" width="600" height="1299" alt="Панель правління на телефоні: платіж на підпис і справи на сьогодні" loading="lazy"></div>
-                    </div>
-                </div>
-
-                <!-- Бухгалтер -->
-                <div class="role-panel is-acc" role="tabpanel" id="panel-acc" aria-labelledby="tab-acc" hidden>
-                    <div class="role-copy">
-                        <h3>Рутину робить система. Ви перевіряєте й підтверджуєте.</h3>
-                        <p class="role-was"><b>Було:</b> виписка вручну, передрук рахунків, звіти в останній день.</p>
-                        <ul class="benefits">
-                            <li><span class="b-ico"><svg class="ico" aria-hidden="true"><use href="#i-bank"/></svg></span><div><b>Виписка розноситься сама</b><p>Щогодини з ПриватБанку. Система впізнає квартиру за призначенням, особовим рахунком і платником.</p></div></li>
-                            <li><span class="b-ico"><svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg></span><div><b>Документи — без передруку</b><p>Файл із M.E.Doc чи «Вчасно», скан або фото: реквізити й суми заповнюються самі.</p></div></li>
-                            <li><span class="b-ico"><svg class="ico" aria-hidden="true"><use href="#i-pay"/></svg></span><div><b>Усе до оплати — одним списком</b><p>Рахунки, зарплата, податки, авансові звіти. Видно, чи вистачить грошей і що вже на підписі.</p></div></li>
-                            <li><span class="b-ico"><svg class="ico" aria-hidden="true"><use href="#i-team"/></svg></span><div><b>Зарплата й податки за календарем</b><p>ПДФО, військовий збір, ЄСВ, відпускні й лікарняні. Система нагадає про кожен строк.</p></div></li>
-                            <li><span class="b-ico"><svg class="ico" aria-hidden="true"><use href="#i-report"/></svg></span><div><b>Місяць закривається за кроками</b><p>Від нарахувань до оборотно-сальдової відомості й файлів для Електронного кабінету — з перевірками, які не дадуть помилитися.</p></div></li>
-                        </ul>
-                        <a class="role-demo" href="demo.html?role=accountant">Спробувати в демо як бухгалтер <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-                    </div>
-                    <div class="role-visual bento" aria-hidden="true">
-                        <div class="v-card bento-bank">
-                            <small>Банк · сьогодні, 09:00</small>
-                            <div class="v-row"><span class="v-sum">+850,00</span><span class="v-who">Власник Тестовий 12<small>«Внески, кв. 12, о/р 10012»</small></span><span class="v-tag is-ok">кв. 12 · сама</span></div>
-                            <div class="v-row"><span class="v-sum">+1 200,00</span><span class="v-who">Платник без номера квартири<small>система пропонує: кв. 27</small></span><span class="v-tag is-ask">Так?</span></div>
-                            <div class="v-row"><span class="v-sum is-out">−4 200,00</span><span class="v-who">ТОВ «Ліфт-Сервіс» (демо)<small>закрито акт № 10/26</small></span><span class="v-tag is-ok">за документом</span></div>
-                        </div>
-                        <div class="v-card bento-flow">
-                            <small>Платежі · шлях грошей</small>
-                            <div class="v-flow"><div><b>2</b><span>на погодженні</span></div><i></i><div><b>5</b><span>до оплати</span></div><i></i><div class="is-warn"><b>1</b><span>на підписі голови</span></div><i></i><div class="is-ok"><b>14</b><span>проведено</span></div></div>
-                        </div>
-                        <div class="v-card bento-month">
-                            <small>Місяць · закриття жовтня</small>
-                            <b>9 з 11 кроків</b>
-                            <div class="v-segs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="is-now"></i><i class="is-next"></i></div>
-                            <div class="v-chips"><span class="is-ok">Нарахування</span><span class="is-ok">Банк</span><span class="is-ok">Документи</span><span class="is-ok">Зарплата</span><span class="is-now">Перевірки</span><span>Закрити</span></div>
-                        </div>
-                        <div class="v-card bento-tax">
-                            <small>Податковий календар</small>
-                            <b>до 20 листопада</b>
-                            <p>ЄСВ, ПДФО й військовий збір — платежі вже підготовлено</p>
-                        </div>
+                    <div class="shots shots-pair">
+                        <figure class="screen screen-desk">
+                            <picture>
+                                <source type="image/avif" srcset="assets/landing/chair-800.avif 800w, assets/landing/chair-1600.avif 1600w" sizes="(min-width: 981px) 640px, calc(100vw - 40px)">
+                                <img src="assets/landing/chair-800.webp" srcset="assets/landing/chair-800.webp 800w, assets/landing/chair-1600.webp 1600w" sizes="(min-width: 981px) 640px, calc(100vw - 40px)" width="1600" height="1000" loading="lazy" decoding="async" alt="Кабінет правління: платіж на підпис і список справ">
+                            </picture>
+                        </figure>
+                        <figure class="screen screen-phone">
+                            <picture>
+                                <source type="image/avif" srcset="assets/landing/chair-phone-390.avif 390w, assets/landing/chair-phone-780.avif 780w" sizes="(min-width: 981px) 180px, 34vw">
+                                <img src="assets/landing/chair-phone-390.webp" srcset="assets/landing/chair-phone-390.webp 390w, assets/landing/chair-phone-780.webp 780w" sizes="(min-width: 981px) 180px, 34vw" width="780" height="1560" loading="lazy" decoding="async" alt="Той самий кабінет на телефоні">
+                            </picture>
+                        </figure>
                     </div>
                 </div>
 
-                <!-- Мешканець -->
-                <div class="role-panel is-res" role="tabpanel" id="panel-res" aria-labelledby="tab-res" hidden>
+                <div class="role-panel" role="tabpanel" id="roles-acc" aria-labelledby="tab-acc" hidden>
                     <div class="role-copy">
-                        <h3>Усе про вашу квартиру — в телефоні.</h3>
-                        <p class="role-was"><b>Було:</b> «скільки я винен?» у чаті, черга по квитанцію, оголошення на дверях.</p>
-                        <ul class="benefits">
-                            <li><span class="b-ico"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg></span><div><b>Баланс без дзвінків</b><p>Скільки до сплати, за що нараховано й уся історія оплат — на головному екрані.</p></div></li>
-                            <li><span class="b-ico"><svg class="ico" aria-hidden="true"><use href="#i-pay"/></svg></span><div><b>Оплата за хвилину</b><p>Реквізити копіюються одним натиском у ваш банк. На паперовій квитанції — QR для камери телефона.</p></div></li>
-                            <li><span class="b-ico"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg></span><div><b>Звернення, які не губляться</b><p>Напишіть про проблему й додайте фото — відповідь правління прийде в те саме вікно.</p></div></li>
-                            <li><span class="b-ico"><svg class="ico" aria-hidden="true"><use href="#i-vote"/></svg></span><div><b>Голос із дому</b><p>Загальні збори й опитування — у застосунку. Кожен голос рахується за вашою часткою.</p></div></li>
-                            <li><span class="b-ico"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></span><div><b>Видно, куди йдуть гроші</b><p>Залишок на рахунку будинку, кошторис і його виконання, документи ОСББ, оголошення й стан світла.</p></div></li>
-                        </ul>
-                        <a class="role-demo" href="demo.html?role=resident">Спробувати в демо як мешканець <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                        <h3>Чорнову роботу робить система, ви перевіряєте</h3>
+                        <dl class="points">
+                            <div><dt>Банк</dt><dd>Виписка ПриватБанку приходить щогодини. Система шукає квартиру за призначенням, особовим рахунком і платником, а коли не певна, питає вас.</dd></div>
+                            <div><dt>Документи</dt><dd>XML з M.E.Doc чи «Вчасно» читається одразу. Скани й фото розпізнає Google Gemini, якщо підключити ключ.</dd></div>
+                            <div><dt>Зарплата й податки</dt><dd>ПДФО, військовий збір, ЄСВ, відпускні, лікарняні, податковий календар і файли для Електронного кабінету.</dd></div>
+                            <div><dt>Закриття місяця</dt><dd>11 кроків із перевірками, проводки й оборотно-сальдова відомість. Закритий місяць захищено від змін.</dd></div>
+                        </dl>
+                        <a class="text-link" href="demo.html?role=accountant">Відкрити демо як бухгалтер</a>
                     </div>
-                    <div class="role-visual rv-phones">
-                        <div class="device phone"><img src="assets/landing/res-home.webp" width="600" height="1299" alt="Кабінет мешканця: квартира, сума до сплати, кнопка «Сплатити»" loading="lazy"></div>
-                        <div class="device phone is-back"><img src="assets/landing/res-pay.webp" width="600" height="1299" alt="Оплата: реквізити з копіюванням у банк" loading="lazy"></div>
+                    <div class="shots">
+                        <figure class="screen screen-phone only-phone">
+                            <picture>
+                                <source type="image/avif" srcset="assets/landing/accountant-phone-390.avif 390w, assets/landing/accountant-phone-780.avif 780w" sizes="260px">
+                                <img src="assets/landing/accountant-phone-390.webp" srcset="assets/landing/accountant-phone-390.webp 390w, assets/landing/accountant-phone-780.webp 780w" sizes="260px" width="780" height="1560" loading="lazy" decoding="async" alt="Кабінет бухгалтера на телефоні">
+                            </picture>
+                        </figure>
+                        <figure class="screen screen-desk">
+                            <picture>
+                                <source type="image/avif" srcset="assets/landing/accountant-800.avif 800w, assets/landing/accountant-1600.avif 1600w" sizes="(min-width: 981px) 640px, calc(100vw - 40px)">
+                                <img src="assets/landing/accountant-800.webp" srcset="assets/landing/accountant-800.webp 800w, assets/landing/accountant-1600.webp 1600w" sizes="(min-width: 981px) 640px, calc(100vw - 40px)" width="1600" height="1000" loading="lazy" decoding="async" alt="Кабінет бухгалтера: головна дія дня, гроші на рахунках і податкові строки">
+                            </picture>
+                        </figure>
+                    </div>
+                </div>
+
+                <div class="role-panel" role="tabpanel" id="roles-res" aria-labelledby="tab-res" hidden>
+                    <div class="role-copy">
+                        <h3>Усе про квартиру в телефоні</h3>
+                        <dl class="points">
+                            <div><dt>Баланс</dt><dd>Скільки до сплати, за що нараховано й уся історія оплат.</dd></div>
+                            <div><dt>Оплата</dt><dd>Реквізити копіюються одним дотиком у ваш банк. На паперовій квитанції є QR для камери.</dd></div>
+                            <div><dt>Звернення й голосування</dt><dd>Напишіть про проблему з фото, проголосуйте на зборах, не виходячи з дому.</dd></div>
+                            <div><dt>Гроші будинку</dt><dd>Залишок на рахунку, кошторис і його виконання, документи ОСББ, стан світла.</dd></div>
+                        </dl>
+                        <a class="text-link" href="demo.html?role=resident">Відкрити демо як мешканець</a>
+                    </div>
+                    <div class="shots shots-solo">
+                        <figure class="screen screen-phone">
+                            <picture>
+                                <source type="image/avif" srcset="assets/landing/resident-390.avif 390w, assets/landing/resident-780.avif 780w" sizes="300px">
+                                <img src="assets/landing/resident-390.webp" srcset="assets/landing/resident-390.webp 390w, assets/landing/resident-780.webp 780w" sizes="300px" width="780" height="1560" loading="lazy" decoding="async" alt="Кабінет мешканця: квартира, стан світла, сума до сплати й кнопка оплати">
+                            </picture>
+                        </figure>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ============ ЯК ЦЕ ПРАЦЮЄ ============ -->
-        <section id="flow" class="section flow" aria-labelledby="flow-title">
+        <section class="section money" id="money" aria-labelledby="money-title">
             <div class="wrap">
-                <div class="section-head">
-                    <p class="eyebrow">Як це працює</p>
-                    <h2 id="flow-title">Кожна гривня проходить зрозумілий шлях. <span class="dim">І його видно всім, кому треба.</span></h2>
-                </div>
+                <h2 id="money-title">Шлях кожної гривні</h2>
+                <p class="section-lead">Від квитанції мешканця до проводки в обліку. Людина потрібна там, де треба вирішити або підписати.</p>
 
-                <div class="tracks">
-                    <article class="track is-in">
-                        <header><span class="track-badge">Гроші приходять</span><h3>Внесок мешканця</h3></header>
-                        <ol>
-                            <li><span class="t-ico"><svg class="ico" aria-hidden="true"><use href="#i-pay"/></svg></span><b>Мешканець платить</b><p>У своєму банку — за реквізитами із застосунку або за QR із квитанції.</p></li>
-                            <li><span class="t-ico"><svg class="ico" aria-hidden="true"><use href="#i-bank"/></svg></span><b>Банк передає виписку</b><p>ПриватБанк надсилає операції в застосунок щогодини, без участі людей.</p></li>
-                            <li><span class="t-ico"><svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg></span><b>Система знаходить квартиру</b><p>Якщо впевнена — зараховує сама. Якщо ні — питає бухгалтера: «Це кв. 27?»</p></li>
-                            <li><span class="t-ico"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><b>Баланс оновлено</b><p>Мешканець бачить оплату в телефоні, правління — скільки зібрано за місяць.</p></li>
+                <div class="flow">
+                    <div>
+                        <h3>Внесок приходить</h3>
+                        <ol class="steps">
+                            <li><b>Мешканець платить</b><span>У своєму банку, за реквізитами із застосунку або за QR із квитанції.</span></li>
+                            <li><b>Банк передає виписку</b><span>Операції з ПриватБанку потрапляють у застосунок щогодини.</span></li>
+                            <li><b>Система знаходить квартиру</b><span>Певну оплату зараховує сама, про сумнівну питає бухгалтера.</span></li>
+                            <li><b>Баланс оновлено</b><span>Мешканець бачить оплату, правління бачить, скільки зібрано.</span></li>
                         </ol>
-                    </article>
-
-                    <article class="track is-out">
-                        <header><span class="track-badge">Гроші витрачаються</span><h3>Оплата постачальнику</h3></header>
-                        <ol>
-                            <li><span class="t-ico"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg></span><b>Приходить рахунок</b><p>Файл з електронного документообігу, скан або фото — система читає його сама.</p></li>
-                            <li><span class="t-ico"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></span><b>Голова погоджує</b><p>Бачить договір, ліміт і перевірку постачальника — і натискає «Погодити».</p></li>
-                            <li><span class="t-ico"><svg class="ico" aria-hidden="true"><use href="#i-sign"/></svg></span><b>Підпис у банку</b><p>Бухгалтер створює платіж, голова підписує його в Приват24 електронним підписом.</p></li>
-                            <li><span class="t-ico"><svg class="ico" aria-hidden="true"><use href="#i-report"/></svg></span><b>Облік — сам</b><p>Виписка закриває документ, проводки й звіт про виконання кошторису оновлюються.</p></li>
-                        </ol>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============ МОЖЛИВОСТІ ============ -->
-        <section id="features" class="section features" aria-labelledby="features-title">
-            <div class="wrap">
-                <div class="section-head">
-                    <p class="eyebrow">Можливості</p>
-                    <h2 id="features-title">Усе, що потрібно ОСББ. <span class="dim">Без додаткових програм.</span></h2>
-                </div>
-
-                <div class="feature-grid">
-                    <details class="feature" open>
-                        <summary><span class="f-ico is-green"><svg class="ico" aria-hidden="true"><use href="#i-bank"/></svg></span><h3>Банк і оплати</h3><svg class="ico f-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <ul>
-                            <li>Рахунки й виписка ПриватБанку — щогодини</li>
-                            <li>Оплати самі розносяться по квартирах</li>
-                            <li>Повернення, помилкові платежі, звірка з банком</li>
-                            <li>Залишки на всіх рахунках будинку</li>
-                        </ul>
-                    </details>
-                    <details class="feature" open>
-                        <summary><span class="f-ico is-green"><svg class="ico" aria-hidden="true"><use href="#i-pay"/></svg></span><h3>Платежі</h3><svg class="ico f-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <ul>
-                            <li>Єдиний список «до оплати» з перевіркою залишку</li>
-                            <li>Підпис головою в Приват24 електронним підписом</li>
-                            <li>Захист від подвійної оплати того самого рахунку</li>
-                            <li>Шлях кожного платежу: від погодження до виписки</li>
-                        </ul>
-                    </details>
-                    <details class="feature" open>
-                        <summary><span class="f-ico is-yellow"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg></span><h3>Документи й договори</h3><svg class="ico f-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <ul>
-                            <li>Рахунки й акти з M.E.Doc, «Вчасно», сканів і фото</li>
-                            <li>Договори з лімітами й строками</li>
-                            <li>Погодження витрат головою</li>
-                            <li>Перевірка постачальника за державними реєстрами</li>
-                        </ul>
-                    </details>
-                    <details class="feature" open>
-                        <summary><span class="f-ico is-yellow"><svg class="ico" aria-hidden="true"><use href="#i-receipt"/></svg></span><h3>Нарахування й квитанції</h3><svg class="ico f-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <ul>
-                            <li>Тарифи й складові внеску для кожної квартири</li>
-                            <li>Нарахування всьому будинку одним натиском</li>
-                            <li>Квитанції з QR — в кабінеті або друк пачкою</li>
-                            <li>Перерахунки й вхідні залишки</li>
-                        </ul>
-                    </details>
-                    <details class="feature" open>
-                        <summary><span class="f-ico is-violet"><svg class="ico" aria-hidden="true"><use href="#i-team"/></svg></span><h3>Зарплата й податки</h3><svg class="ico f-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <ul>
-                            <li>Працівники за трудовими й цивільними договорами</li>
-                            <li>Аванс, остаточний розрахунок, відпускні, лікарняні</li>
-                            <li>ПДФО, військовий збір і ЄСВ рахуються самі</li>
-                            <li>Податковий календар із нагадуваннями</li>
-                        </ul>
-                    </details>
-                    <details class="feature" open>
-                        <summary><span class="f-ico is-violet"><svg class="ico" aria-hidden="true"><use href="#i-report"/></svg></span><h3>Звіти й закриття місяця</h3><svg class="ico f-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <ul>
-                            <li>11 кроків закриття з перевірками</li>
-                            <li>Проводки й оборотно-сальдова відомість</li>
-                            <li>Податковий розрахунок і річні форми — готові файли</li>
-                            <li>Закритий місяць захищено від змін</li>
-                        </ul>
-                    </details>
-                    <details class="feature" open>
-                        <summary><span class="f-ico is-blue"><svg class="ico" aria-hidden="true"><use href="#i-plan"/></svg></span><h3>Кошторис і майно</h3><svg class="ico f-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <ul>
-                            <li>Кошторис на рік і його виконання щомісяця</li>
-                            <li>Звіт про витрати, зрозумілий мешканцям</li>
-                            <li>Майно будинку, матеріали й амортизація</li>
-                            <li>Авансові звіти за підзвітні кошти</li>
-                        </ul>
-                    </details>
-                    <details class="feature" open>
-                        <summary><span class="f-ico is-blue"><svg class="ico" aria-hidden="true"><use href="#i-vote"/></svg></span><h3>Збори й голосування</h3><svg class="ico f-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <ul>
-                            <li>Загальні збори: порядок денний, кворум, протокол</li>
-                            <li>Електронні й паперові голоси разом</li>
-                            <li>Опитування й оголошення для всього будинку</li>
-                            <li>Реєстр власників і часток — основа підрахунку</li>
-                        </ul>
-                    </details>
-                    <details class="feature" open>
-                        <summary><span class="f-ico is-blue"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg></span><h3>Мешканці й звернення</h3><svg class="ico f-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <ul>
-                            <li>Кабінет квартири: баланс, історія, квитанції</li>
-                            <li>Звернення з фото й відповіддю правління</li>
-                            <li>Чат будинку, лічильники, документи ОСББ</li>
-                            <li>Стан світла й графіки відключень</li>
-                        </ul>
-                    </details>
-                    <details class="feature" open>
-                        <summary><span class="f-ico is-red"><svg class="ico" aria-hidden="true"><use href="#i-debt"/></svg></span><h3>Боржники</h3><svg class="ico f-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <ul>
-                            <li>Хто винен і скільки місяців — одним фільтром</li>
-                            <li>Довідка про розрахунки й акт звірки</li>
-                            <li>Досудові вимоги, судові накази, розстрочка</li>
-                            <li>Враховано правила воєнного стану</li>
-                        </ul>
-                    </details>
-                    <details class="feature" open>
-                        <summary><span class="f-ico is-dark"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg></span><h3>Команда й права</h3><svg class="ico f-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <ul>
-                            <li>Ролі: голова, член правління, бухгалтер</li>
-                            <li>Кожен бачить і робить лише своє</li>
-                            <li>Журнал усіх дій у системі</li>
-                            <li>Тарифи, реквізити й правила обліку — в налаштуваннях</li>
-                        </ul>
-                    </details>
-                    <details class="feature" open>
-                        <summary><span class="f-ico is-dark"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg></span><h3>Завжди під рукою</h3><svg class="ico f-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <ul>
-                            <li>Працює на телефоні й компʼютері</li>
-                            <li>Іконка на головному екрані — без магазину застосунків</li>
-                            <li>Сповіщення голові про платежі на підпис</li>
-                            <li>Тестова бухгалтерія й тестовий банк для навчання</li>
-                        </ul>
-                    </details>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============ КВИТАНЦІЯ ============ -->
-        <section id="receipt" class="section receipt-section" aria-labelledby="receipt-title">
-            <div class="wrap receipt-grid">
-                <div class="receipt-copy">
-                    <p class="eyebrow">Зразок квитанції</p>
-                    <h2 id="receipt-title">Квитанція, яку <span class="grad">оплачують камерою.</span></h2>
-                    <ul class="spec-list">
-                        <li><b>Навели камеру — і переказ готовий</b><span>Отримувач, сума й призначення з номером квартири вже заповнені. Банк зарахує оплату без помилок.</span></li>
-                        <li><b>Видно, за що платите</b><span>Утримання, ремонтний фонд, вивезення відходів — площа × тариф у кожному рядку.</span></li>
-                        <li><b>Папір — для тих, кому так зручніше</b><span>Квитанції всього будинку друкуються одним натиском. Або мешканець бере свою в кабінеті.</span></li>
-                    </ul>
-                </div>
-                <div class="receipt-stage">
-                    <article class="receipt" aria-label="Зразок рахунку-квитанції з умовними даними">
-                        <header class="rc-head">
-                            <img src="assets/icons/icon-192x192.png" width="40" height="40" alt="" loading="lazy">
-                            <div><b>ОСББ «Успіх-25»</b><span>Рахунок-квитанція за жовтень 2026</span></div>
-                            <span class="rc-stamp">Зразок</span>
-                        </header>
-                        <p class="rc-apt"><b>Кв. 45</b> · о/р 10045 · 40,5 м² · Власник Тестовий 45</p>
-                        <table class="rc-table">
-                            <thead><tr><th>Стаття</th><th>Розрахунок</th><th>Нараховано</th></tr></thead>
-                            <tbody>
-                                <tr><td>Утримання будинку</td><td>40,5 м² × 9,80</td><td>396,90</td></tr>
-                                <tr><td>Ремонтний фонд</td><td>40,5 м² × 1,50</td><td>60,75</td></tr>
-                                <tr><td>Вивезення побутових відходів</td><td>2 прож. × 25,00</td><td>50,00</td></tr>
-                            </tbody>
-                        </table>
-                        <dl class="rc-sum">
-                            <div><dt>Залишок на 01.10.2026</dt><dd>0,00</dd></div>
-                            <div><dt>Нараховано за жовтень</dt><dd>507,65</dd></div>
-                            <div><dt>Сплачено за місяць</dt><dd>0,00</dd></div>
+                    </div>
+                    <figure class="receipt" aria-label="Зразок квитанції з умовними даними">
+                        <div class="rc-head"><b>ОСББ «Злагода-17»</b><span>Квитанція за січень 2026, квартира 45</span></div>
+                        <dl class="rc-lines">
+                            <div><dt>Утримання будинку<small>40,5 м² × 9,80</small></dt><dd>396,90</dd></div>
+                            <div><dt>Ремонтний фонд<small>40,5 м² × 1,50</small></dt><dd>60,75</dd></div>
+                            <div><dt>Вивезення відходів<small>2 прож. × 25,00</small></dt><dd>50,00</dd></div>
                             <div class="rc-total"><dt>До сплати</dt><dd>507,65 грн</dd></div>
                         </dl>
                         <div class="rc-pay">
-                            <div class="rc-qr"><svg viewBox="-2 -2 45 45" aria-hidden="true" shape-rendering="crispEdges"><rect x="-2" y="-2" width="45" height="45" fill="#fff"/><path d="M0 0h7v1H0zM9 0h2v1H9zM12 0h2v1H12zM15 0h2v1H15zM22 0h1v1H22zM26 0h1v1H26zM29 0h1v1H29zM32 0h1v1H32zM34 0h7v1H34zM0 1h1v1H0zM6 1h1v1H6zM8 1h1v1H8zM12 1h1v1H12zM16 1h2v1H16zM20 1h2v1H20zM23 1h1v1H23zM29 1h2v1H29zM34 1h1v1H34zM40 1h1v1H40zM0 2h1v1H0zM2 2h3v1H2zM6 2h1v1H6zM8 2h3v1H8zM14 2h2v1H14zM19 2h2v1H19zM23 2h1v1H23zM25 2h4v1H25zM34 2h1v1H34zM36 2h3v1H36zM40 2h1v1H40zM0 3h1v1H0zM2 3h3v1H2zM6 3h1v1H6zM9 3h1v1H9zM12 3h1v1H12zM14 3h1v1H14zM16 3h2v1H16zM21 3h1v1H21zM25 3h6v1H25zM34 3h1v1H34zM36 3h3v1H36zM40 3h1v1H40zM0 4h1v1H0zM2 4h3v1H2zM6 4h1v1H6zM11 4h3v1H11zM18 4h3v1H18zM26 4h3v1H26zM31 4h2v1H31zM34 4h1v1H34zM36 4h3v1H36zM40 4h1v1H40zM0 5h1v1H0zM6 5h1v1H6zM9 5h4v1H9zM14 5h1v1H14zM22 5h5v1H22zM29 5h1v1H29zM31 5h2v1H31zM34 5h1v1H34zM40 5h1v1H40zM0 6h7v1H0zM8 6h1v1H8zM10 6h1v1H10zM12 6h1v1H12zM14 6h1v1H14zM16 6h1v1H16zM18 6h1v1H18zM20 6h1v1H20zM22 6h1v1H22zM24 6h1v1H24zM26 6h1v1H26zM28 6h1v1H28zM30 6h1v1H30zM32 6h1v1H32zM34 6h7v1H34zM10 7h1v1H10zM13 7h1v1H13zM15 7h2v1H15zM20 7h2v1H20zM23 7h1v1H23zM28 7h4v1H28zM1 8h3v1H1zM5 8h2v1H5zM9 8h1v1H9zM11 8h1v1H11zM13 8h1v1H13zM15 8h1v1H15zM19 8h3v1H19zM26 8h1v1H26zM28 8h4v1H28zM38 8h2v1H38zM2 9h1v1H2zM4 9h1v1H4zM7 9h1v1H7zM10 9h1v1H10zM13 9h1v1H13zM16 9h1v1H16zM18 9h1v1H18zM20 9h2v1H20zM23 9h1v1H23zM28 9h9v1H28zM38 9h3v1H38zM0 10h1v1H0zM2 10h3v1H2zM6 10h1v1H6zM11 10h1v1H11zM14 10h3v1H14zM21 10h1v1H21zM25 10h2v1H25zM29 10h2v1H29zM33 10h2v1H33zM38 10h2v1H38zM0 11h2v1H0zM3 11h1v1H3zM8 11h1v1H8zM10 11h1v1H10zM13 11h1v1H13zM17 11h1v1H17zM19 11h1v1H19zM22 11h4v1H22zM30 11h1v1H30zM32 11h1v1H32zM36 11h1v1H36zM40 11h1v1H40zM1 12h3v1H1zM5 12h2v1H5zM13 12h1v1H13zM18 12h2v1H18zM21 12h2v1H21zM24 12h2v1H24zM29 12h1v1H29zM31 12h1v1H31zM35 12h1v1H35zM37 12h2v1H37zM0 13h1v1H0zM3 13h2v1H3zM7 13h1v1H7zM11 13h1v1H11zM17 13h1v1H17zM20 13h5v1H20zM26 13h4v1H26zM31 13h1v1H31zM34 13h2v1H34zM38 13h3v1H38zM1 14h1v1H1zM4 14h6v1H4zM12 14h1v1H12zM15 14h2v1H15zM19 14h3v1H19zM23 14h1v1H23zM25 14h2v1H25zM31 14h2v1H31zM34 14h2v1H34zM37 14h4v1H37zM3 15h1v1H3zM5 15h1v1H5zM7 15h2v1H7zM10 15h1v1H10zM12 15h1v1H12zM14 15h2v1H14zM17 15h2v1H17zM23 15h1v1H23zM26 15h1v1H26zM30 15h1v1H30zM32 15h1v1H32zM34 15h1v1H34zM37 15h1v1H37zM39 15h1v1H39zM0 16h2v1H0zM3 16h1v1H3zM6 16h1v1H6zM8 16h5v1H8zM15 16h1v1H15zM17 16h1v1H17zM20 16h1v1H20zM22 16h1v1H22zM25 16h2v1H25zM28 16h4v1H28zM36 16h1v1H36zM40 16h1v1H40zM4 17h1v1H4zM7 17h1v1H7zM9 17h1v1H9zM11 17h1v1H11zM15 17h2v1H15zM23 17h2v1H23zM27 17h2v1H27zM31 17h3v1H31zM35 17h1v1H35zM39 17h1v1H39zM4 18h5v1H4zM11 18h1v1H11zM13 18h1v1H13zM17 18h3v1H17zM22 18h1v1H22zM27 18h4v1H27zM32 18h2v1H32zM36 18h2v1H36zM2 19h1v1H2zM5 19h1v1H5zM9 19h4v1H9zM14 19h1v1H14zM17 19h3v1H17zM22 19h2v1H22zM28 19h3v1H28zM34 19h2v1H34zM37 19h3v1H37zM0 20h1v1H0zM2 20h3v1H2zM6 20h2v1H6zM9 20h1v1H9zM13 20h1v1H13zM16 20h1v1H16zM18 20h3v1H18zM24 20h1v1H24zM26 20h7v1H26zM34 20h1v1H34zM36 20h5v1H36zM0 21h1v1H0zM2 21h2v1H2zM5 21h1v1H5zM8 21h2v1H8zM11 21h1v1H11zM16 21h1v1H16zM21 21h3v1H21zM25 21h2v1H25zM28 21h2v1H28zM31 21h1v1H31zM34 21h1v1H34zM36 21h1v1H36zM38 21h3v1H38zM0 22h2v1H0zM3 22h1v1H3zM5 22h2v1H5zM8 22h1v1H8zM11 22h1v1H11zM13 22h1v1H13zM15 22h1v1H15zM17 22h1v1H17zM19 22h1v1H19zM21 22h1v1H21zM23 22h3v1H23zM28 22h1v1H28zM30 22h1v1H30zM32 22h3v1H32zM36 22h4v1H36zM2 23h3v1H2zM7 23h2v1H7zM14 23h1v1H14zM18 23h2v1H18zM22 23h1v1H22zM25 23h1v1H25zM27 23h2v1H27zM30 23h2v1H30zM33 23h1v1H33zM35 23h1v1H35zM39 23h2v1H39zM0 24h1v1H0zM3 24h4v1H3zM9 24h1v1H9zM13 24h1v1H13zM16 24h2v1H16zM20 24h2v1H20zM23 24h1v1H23zM25 24h2v1H25zM29 24h1v1H29zM33 24h1v1H33zM38 24h3v1H38zM0 25h2v1H0zM3 25h3v1H3zM8 25h1v1H8zM10 25h1v1H10zM12 25h2v1H12zM15 25h1v1H15zM17 25h3v1H17zM24 25h5v1H24zM30 25h3v1H30zM34 25h1v1H34zM37 25h2v1H37zM40 25h1v1H40zM0 26h1v1H0zM2 26h1v1H2zM6 26h2v1H6zM10 26h1v1H10zM18 26h1v1H18zM20 26h3v1H20zM24 26h1v1H24zM26 26h1v1H26zM30 26h3v1H30zM36 26h2v1H36zM39 26h2v1H39zM0 27h1v1H0zM8 27h1v1H8zM11 27h1v1H11zM18 27h1v1H18zM20 27h1v1H20zM22 27h2v1H22zM27 27h1v1H27zM31 27h3v1H31zM35 27h1v1H35zM37 27h1v1H37zM39 27h2v1H39zM3 28h2v1H3zM6 28h1v1H6zM8 28h2v1H8zM11 28h2v1H11zM14 28h2v1H14zM17 28h2v1H17zM20 28h3v1H20zM25 28h1v1H25zM30 28h4v1H30zM35 28h3v1H35zM39 28h2v1H39zM1 29h1v1H1zM3 29h1v1H3zM7 29h1v1H7zM9 29h1v1H9zM11 29h1v1H11zM13 29h4v1H13zM18 29h2v1H18zM21 29h1v1H21zM27 29h1v1H27zM29 29h1v1H29zM32 29h2v1H32zM35 29h1v1H35zM37 29h2v1H37zM0 30h1v1H0zM6 30h2v1H6zM14 30h3v1H14zM20 30h1v1H20zM22 30h1v1H22zM24 30h5v1H24zM30 30h1v1H30zM33 30h4v1H33zM2 31h1v1H2zM4 31h1v1H4zM10 31h2v1H10zM14 31h2v1H14zM17 31h4v1H17zM23 31h2v1H23zM28 31h3v1H28zM34 31h5v1H34zM1 32h2v1H1zM4 32h1v1H4zM6 32h2v1H6zM10 32h2v1H10zM15 32h1v1H15zM21 32h2v1H21zM26 32h1v1H26zM28 32h1v1H28zM30 32h11v1H30zM8 33h1v1H8zM13 33h1v1H13zM17 33h3v1H17zM21 33h1v1H21zM23 33h1v1H23zM30 33h3v1H30zM36 33h1v1H36zM39 33h2v1H39zM0 34h7v1H0zM9 34h5v1H9zM16 34h1v1H16zM18 34h1v1H18zM21 34h3v1H21zM26 34h1v1H26zM32 34h1v1H32zM34 34h1v1H34zM36 34h1v1H36zM39 34h1v1H39zM0 35h1v1H0zM6 35h1v1H6zM8 35h6v1H8zM17 35h3v1H17zM22 35h1v1H22zM24 35h2v1H24zM28 35h1v1H28zM32 35h1v1H32zM36 35h2v1H36zM39 35h1v1H39zM0 36h1v1H0zM2 36h3v1H2zM6 36h1v1H6zM9 36h3v1H9zM13 36h1v1H13zM15 36h2v1H15zM19 36h1v1H19zM22 36h5v1H22zM29 36h1v1H29zM32 36h5v1H32zM38 36h2v1H38zM0 37h1v1H0zM2 37h3v1H2zM6 37h1v1H6zM8 37h1v1H8zM12 37h1v1H12zM15 37h1v1H15zM20 37h3v1H20zM24 37h2v1H24zM27 37h3v1H27zM31 37h1v1H31zM36 37h2v1H36zM0 38h1v1H0zM2 38h3v1H2zM6 38h1v1H6zM8 38h4v1H8zM17 38h1v1H17zM19 38h2v1H19zM24 38h1v1H24zM29 38h2v1H29zM32 38h1v1H32zM35 38h1v1H35zM37 38h4v1H37zM0 39h1v1H0zM6 39h1v1H6zM8 39h3v1H8zM12 39h2v1H12zM17 39h1v1H17zM20 39h4v1H20zM26 39h2v1H26zM30 39h4v1H30zM36 39h2v1H36zM39 39h1v1H39zM0 40h7v1H0zM9 40h2v1H9zM12 40h1v1H12zM14 40h2v1H14zM23 40h1v1H23zM25 40h1v1H25zM30 40h1v1H30zM32 40h2v1H32zM39 40h1v1H39z" fill="#000"/></svg><span class="rc-qr-mark" aria-hidden="true">₴</span></div>
-                            <div class="rc-pay-copy">
-                                <b>Наведіть камеру телефону</b>
-                                <span>переказ відкриється заповненим: Приват24, monobank та інші банки</span>
-                                <small>На зразку QR веде на цю сторінку</small>
-                            </div>
+                            <img src="assets/landing/qr-landing.svg" width="96" height="96" loading="lazy" alt="Зразковий QR-код: веде на цю сторінку">
+                            <p>На справжній квитанції QR відкриває в банку вже заповнений переказ.</p>
                         </div>
-                        <p class="rc-req">IBAN UA•• •••• •••• •••• •••• •••• •789 · ЄДРПОУ •••••••• · реквізити на зразку приховано</p>
-                        <span class="rc-tear" aria-hidden="true"></span>
-                    </article>
+                    </figure>
+                </div>
+
+                <div class="flow">
+                    <div>
+                        <h3>Витрата виходить</h3>
+                        <ol class="steps">
+                            <li><b>Надходить рахунок</b><span>Файл з електронного документообігу, скан або фото.</span></li>
+                            <li><b>Голова погоджує</b><span>Бачить договір і ліміт та вирішує: погодити чи відхилити.</span></li>
+                            <li><b>Підпис у банку</b><span>Бухгалтер створює платіж, голова підписує його в Приват24.</span></li>
+                            <li><b>Облік оновлюється</b><span>Виписка закриває документ, зʼявляються проводки й рядок у виконанні кошторису.</span></li>
+                        </ol>
+                    </div>
+                    <figure class="sign-card" aria-label="Приклад платежу на підпис">
+                        <p>На підпис у Приват24</p>
+                        <strong>10 822,37 грн</strong>
+                        <div><b>ТОВ «Ліфтсервіс-Одеса»</b><span>Обслуговування ліфтів за січень, акт № ЛС-0126</span></div>
+                        <p class="sign-foot">Гроші підуть лише після підпису голови.</p>
+                    </figure>
                 </div>
             </div>
         </section>
 
-        <!-- ============ БЕЗПЕКА ============ -->
-        <section id="trust" class="section trust" aria-labelledby="trust-title">
+        <section class="section features" id="features" aria-labelledby="features-title">
             <div class="wrap">
-                <div class="section-head">
-                    <p class="eyebrow">Безпека</p>
-                    <h2 id="trust-title">Гроші й дані — <span class="dim">під контролем людей.</span></h2>
-                </div>
-                <div class="trust-grid">
-                    <article><span class="f-ico"><svg class="ico" aria-hidden="true"><use href="#i-sign"/></svg></span><h3>Гроші підписує голова</h3><p>Застосунок лише готує платіж. Банк проведе його тільки після електронного підпису голови в Приват24.</p></article>
-                    <article><span class="f-ico"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg></span><h3>Кожен бачить своє</h3><p>Мешканець — лише свою квартиру. Права голови, правління й бухгалтера розділені.</p></article>
-                    <article><span class="f-ico"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span><h3>Усе лишає слід</h3><p>Хто, коли й що змінив — у журналі. Закритий місяць неможливо виправити заднім числом.</p></article>
-                    <article><span class="f-ico"><svg class="ico" aria-hidden="true"><use href="#i-flask"/></svg></span><h3>Спершу — тренування</h3><p>Тестова бухгалтерія й тестовий банк: команда вчиться, не торкаючись справжніх грошей.</p></article>
+                <h2 id="features-title">Що всередині</h2>
+                <div class="index">
+                    <details open><summary><h3>Банк і платежі</h3></summary><ul>
+                        <li>Виписка ПриватБанку щогодини</li><li>Оплати розносяться по квартирах</li><li>Список «до оплати» з перевіркою залишку</li><li>Захист від подвійної оплати рахунку</li><li>Повернення й помилкові платежі</li></ul></details>
+                    <details open><summary><h3>Документи й витрати</h3></summary><ul>
+                        <li>Рахунки й акти: XML, скани, фото</li><li>Договори з лімітами й строками</li><li>Погодження витрат головою</li><li>Перевірка постачальника в ЄДР</li></ul></details>
+                    <details open><summary><h3>Нарахування</h3></summary><ul>
+                        <li>Тарифи для кожної квартири</li><li>Нарахування всьому будинку одним натиском</li><li>Квитанції з QR: у кабінеті або друком</li><li>Перерахунки й вхідні залишки</li></ul></details>
+                    <details open><summary><h3>Зарплата й податки</h3></summary><ul>
+                        <li>Трудові й цивільні договори</li><li>Аванс, розрахунок, відпускні, лікарняні</li><li>ПДФО, військовий збір, ЄСВ</li><li>Податковий календар із нагадуваннями</li></ul></details>
+                    <details open><summary><h3>Звіти</h3></summary><ul>
+                        <li>Закриття місяця за 11 кроками</li><li>Проводки й оборотно-сальдова відомість</li><li>Файли податкового розрахунку й річних форм</li><li>Звіт про витрати для мешканців</li></ul></details>
+                    <details open><summary><h3>Кошторис і майно</h3></summary><ul>
+                        <li>Кошторис на рік і виконання щомісяця</li><li>Майно, матеріали, амортизація</li><li>Авансові звіти за підзвітні кошти</li></ul></details>
+                    <details open><summary><h3>Мешканці й збори</h3></summary><ul>
+                        <li>Реєстр співвласників і часток</li><li>Загальні збори, опитування, протокол</li><li>Звернення, оголошення, чат</li><li>Лічильники, графіки відключень світла</li></ul></details>
+                    <details open><summary><h3>Боржники</h3></summary><ul>
+                        <li>Хто винен і за скільки місяців</li><li>Довідка про розрахунки й акт звірки</li><li>Досудові вимоги, судові накази, розстрочка</li></ul></details>
                 </div>
             </div>
         </section>
 
-        <!-- ============ ЗАПУСК ============ -->
-        <section id="start" class="section start" aria-labelledby="start-title">
+        <section class="section limits" aria-labelledby="limits-title">
             <div class="wrap">
-                <div class="section-head">
-                    <p class="eyebrow">Запуск у вашому будинку</p>
-                    <h2 id="start-title">Від заявки до першого закритого місяця — <span class="dim">разом із вами.</span></h2>
+                <h2 id="limits-title">Де проходять межі</h2>
+                <div class="limits-grid">
+                    <div><h3>Гроші відправляє лише банк</h3><p>Застосунок готує платіж. Він проходить після електронного підпису голови в Приват24.</p></div>
+                    <div><h3>Ролі розділені</h3><p>Баланс і звернення квартири бачить вона сама та команда. Голова, правління й бухгалтер мають різні права.</p></div>
+                    <div><h3>Дії лишають слід</h3><p>Операції обліку записуються в журнал: хто, коли й що зробив. Закритий місяць заднім числом не змінити.</p></div>
+                    <div><h3>Звіти подає людина</h3><p>Застосунок готує файли. Подає їх уповноважена особа в Електронному кабінеті.</p></div>
                 </div>
-                <ol class="steps">
-                    <li><span>1</span><b>Переносимо будинок</b><p>Квартири, власники, площі й особові рахунки — з Excel чи старої програми.</p></li>
-                    <li><span>2</span><b>Налаштовуємо облік</b><p>Тарифи, складові внесків, залишки на початок і кошторис.</p></li>
-                    <li><span>3</span><b>Підключаємо команду й банк</b><p>Входи для правління й бухгалтера, рахунки ПриватБанку, реквізити.</p></li>
-                    <li><span>4</span><b>Проходимо перший місяць</b><p>Нарахування, виписка, оплати й звірка — спершу в тестовій копії.</p></li>
+            </div>
+        </section>
+
+        <section class="section start" id="start" aria-labelledby="start-title">
+            <div class="wrap">
+                <h2 id="start-title">Як перейти</h2>
+                <p class="section-lead">Перший місяць проходимо в тестовій копії, зі справжніми грошима починаємо після звірки.</p>
+                <ol class="steps steps-row">
+                    <li><b>Переносимо будинок</b><span>Квартири, власники, площі, особові рахунки й залишки з Excel чи старої програми.</span></li>
+                    <li><b>Налаштовуємо облік</b><span>Тарифи, складові внесків, залишки на початок і кошторис.</span></li>
+                    <li><b>Підключаємо команду й банк</b><span>Входи для правління й бухгалтера, рахунки ПриватБанку, реквізити.</span></li>
+                    <li><b>Звіряємо перший місяць</b><span>Нарахування, виписка й оплати в тестовій копії, потім запуск.</span></li>
                 </ol>
             </div>
         </section>
 
-        <!-- ============ КОНТАКТИ ============ -->
-        <section id="contact" class="section contact" aria-labelledby="contact-title">
-            <div class="wrap">
-                <div class="contact-card">
-                    <div class="contact-copy">
-                        <p class="eyebrow">Підключити будинок</p>
-                        <h2 id="contact-title">Розкажіть про свій будинок — покажемо застосунок наживо.</h2>
-                        <p class="contact-lead">Відповімо на запитання правління й бухгалтера, покажемо всі три кабінети й разом оцінимо, що потрібно для переходу.</p>
-                        <div class="person">
-                            <span class="person-ava" aria-hidden="true">СК</span>
-                            <div><b>Сергій Коваленко</b><small>запуск застосунку в ОСББ</small></div>
-                        </div>
-                        <div class="contact-links">
-                            <a class="contact-link" href="tel:+380973106996">
-                                <svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>
-                                <span><small>Подзвонити</small><b>+380 97 310 69 96</b></span>
-                            </a>
-                            <a class="contact-link" href="mailto:kovalenkoserhii2107@gmail.com?subject=%D0%9F%D1%96%D0%B4%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%BD%D1%8F%20%D0%9E%D0%A1%D0%91%D0%91">
-                                <svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>
-                                <span><small>Написати</small><b>kovalenkoserhii2107@gmail.com</b></span>
-                            </a>
+        <section class="section faq" id="faq" aria-labelledby="faq-title">
+            <div class="wrap faq-grid">
+                <h2 id="faq-title">Питання перед запуском</h2>
+                <div class="faq-list">
+                    <details name="faq" open><summary>Застосунок сам відправляє гроші?</summary><p>Ні. Бухгалтер створює платіж, він зʼявляється в Приват24, і голова підписує його своїм електронним підписом. Те, що оплата пройшла, підтверджує банківська виписка.</p></details>
+                    <details name="faq"><summary>З якими банками працює?</summary><p>Автоматична виписка й підготовка платежів зараз працюють із ПриватБанком. Мешканці платять із будь-якого банку за реквізитами ОСББ.</p></details>
+                    <details name="faq"><summary>Мешканцям старшого віку буде складно?</summary><p>Для входу потрібні номер квартири й пароль. На головному екрані видно суму до сплати й кнопку «Сплатити». Кому зручніше папір, той отримує квитанцію з QR.</p></details>
+                    <details name="faq"><summary>Потрібно щось встановлювати?</summary><p>Ні. Усе працює в браузері на телефоні й компʼютері. За бажання застосунок додається значком на головний екран.</p></details>
+                    <details name="faq"><summary>Чи бачать мешканці дані інших квартир?</summary><p>Баланс, оплати, співвласників і звернення квартири бачить лише вона сама та команда ОСББ. Спільне для будинку видно всім мешканцям: оголошення, чат, документи, звіт про витрати, залишок на рахунку й голосування, зокрема голоси квартир.</p></details>
+                    <details name="faq"><summary>Можна перенести облік з іншої програми?</summary><p>Так: квартири й власників, залишки рахунків, борги та переплати на дату переходу. Перед запуском разом звіряємо суми.</p></details>
+                    <details name="faq"><summary>Можна поєднати паперові й електронні голоси?</summary><p>Так. Бланки друкуються із застосунку, паперові голоси вносить правління, електронні надходять із кабінетів. Підсумок і протокол формуються разом.</p></details>
+                </div>
+            </div>
+        </section>
+
+        <section class="section contact" id="contact" aria-labelledby="contact-title">
+            <div class="wrap contact-grid">
+                <div class="contact-copy">
+                    <h2 id="contact-title">Покажемо на прикладі вашого будинку</h2>
+                    <p class="section-lead">Відповімо на запитання правління й бухгалтера, покажемо всі три кабінети та оцінимо, що потрібно для переходу.</p>
+                    <p class="person">Сергій Коваленко, запуск застосунку в ОСББ</p>
+                    <ul class="contact-links">
+                        <li><a href="tel:+380973106996">+380 97 310 69 96</a></li>
+                        <li><a href="mailto:kovalenkoserhii2107@gmail.com?subject=%D0%9F%D1%96%D0%B4%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%BD%D1%8F%20%D0%9E%D0%A1%D0%91%D0%91">kovalenkoserhii2107@gmail.com</a></li>
+                    </ul>
+                </div>
+                <form class="lead-form" id="leadForm" action="mailto:kovalenkoserhii2107@gmail.com" method="post" enctype="text/plain">
+                    <h3>Заявка на підключення</h3>
+                    <label><span>Ваше імʼя</span><input name="name" type="text" autocomplete="name" required></label>
+                    <label><span>Телефон</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required pattern="[\+0-9 \(\)\-]{9,20}" title="Номер телефону, наприклад +380 67 123 45 67"></label>
+                    <label><span>ОСББ або адреса будинку</span><input name="house" type="text" autocomplete="street-address" required></label>
+                    <div class="lead-row">
+                        <label><span>Квартир</span><input name="flats" type="number" min="1" max="5000" inputmode="numeric"></label>
+                        <label><span>Ваша роль</span>
+                            <select name="role">
+                                <option>Голова правління</option>
+                                <option>Член правління</option>
+                                <option>Бухгалтер</option>
+                                <option>Мешканець</option>
+                            </select>
+                        </label>
+                    </div>
+                    <button class="btn btn-enamel btn-lg" type="submit">Підготувати лист</button>
+                    <p class="lead-note">Сайт не зберігає ваші дані. Заявку ви надсилаєте самі зі своєї пошти.</p>
+                    <div class="lead-ready" id="leadReady" role="status" hidden>
+                        <p><b>Лист готовий.</b> Відкрийте його в пошті або скопіюйте текст і надішліть, як вам зручно.</p>
+                        <pre id="leadText"></pre>
+                        <div class="lead-actions">
+                            <a class="btn btn-enamel" id="leadMail" href="mailto:kovalenkoserhii2107@gmail.com">Відкрити в пошті</a>
+                            <button class="btn btn-line" type="button" id="leadCopy">Скопіювати текст</button>
                         </div>
                     </div>
-
-                    <form class="lead-form" id="leadForm" action="mailto:kovalenkoserhii2107@gmail.com" method="post" enctype="text/plain">
-                        <h3>Заявка на підключення</h3>
-                        <label><span>Ваше імʼя</span><input name="name" type="text" autocomplete="name" required placeholder="Олена"></label>
-                        <label><span>Телефон</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+380 …"></label>
-                        <label><span>ОСББ або адреса будинку</span><input name="house" type="text" required placeholder="ОСББ «Затишок», м. Одеса"></label>
-                        <div class="lead-row">
-                            <label><span>Квартир</span><input name="flats" type="number" min="1" max="5000" inputmode="numeric" placeholder="120"></label>
-                            <label><span>Ви в будинку</span>
-                                <select name="role">
-                                    <option>Голова правління</option>
-                                    <option>Член правління</option>
-                                    <option>Бухгалтер</option>
-                                    <option>Мешканець</option>
-                                </select>
-                            </label>
-                        </div>
-                        <button class="btn btn-dark btn-lg" type="submit">Надіслати заявку</button>
-                        <p class="lead-note" id="leadNote">Заявка відкриється листом у вашій пошті — лишиться натиснути «Надіслати».</p>
-                    </form>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============ ПИТАННЯ ============ -->
-        <section id="faq" class="section faq" aria-labelledby="faq-title">
-            <div class="wrap faq-grid">
-                <div class="section-head">
-                    <p class="eyebrow">Питання</p>
-                    <h2 id="faq-title">Що варто знати <span class="dim">перед запуском.</span></h2>
-                </div>
-                <div class="faq-list">
-                    <details open>
-                        <summary>Застосунок сам відправляє гроші?<svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <p>Ні. Бухгалтер створює платіж, він зʼявляється в Приват24, і підписує його голова своїм електронним підписом. Те, що оплата пройшла, підтверджує банківська виписка.</p>
-                    </details>
-                    <details>
-                        <summary>Мешканцям старшого віку буде складно?<svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <p>Для входу потрібні лише номер квартири й пароль. На головному екрані — сума до сплати й кнопка «Сплатити». А кому зручніше папір — отримає квитанцію з QR.</p>
-                    </details>
-                    <details>
-                        <summary>Потрібно щось встановлювати?<svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <p>Ні, усе працює в браузері на телефоні й компʼютері. За бажання застосунок додається іконкою на головний екран — без магазину застосунків.</p>
-                    </details>
-                    <details>
-                        <summary>Мешканці бачать дані інших квартир?<svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <p>Ні. Мешканець бачить свою квартиру й те, що правління опублікувало для всього будинку. Бухгалтерія й особисті дані доступні лише команді.</p>
-                    </details>
-                    <details>
-                        <summary>Можна перенести облік з іншої програми?<svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <p>Так: база квартир і власників, залишки рахунків, борги й переплати квартир на дату переходу. Перед робочим запуском ми разом звіряємо суми.</p>
-                    </details>
-                    <details>
-                        <summary>Звіти самі йдуть у податкову?<svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <p>Застосунок готує дані й файли. Подає їх уповноважена особа в Електронному кабінеті, а квитанції про прийняття зберігаються поруч зі звітом.</p>
-                    </details>
-                    <details>
-                        <summary>Можна поєднати паперові й електронні голоси?<svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-                        <p>Так. Бланки друкуються із застосунку, паперові голоси вносить правління, електронні приходять із кабінетів. Кворум і протокол формуються разом.</p>
-                    </details>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============ ФІНАЛ ============ -->
-        <section class="final" aria-labelledby="final-title">
-            <div class="wrap final-inner">
-                <h2 id="final-title">Менше рутини. <span class="grad">Більше порядку в будинку.</span></h2>
-                <div class="hero-actions">
-                    <a class="btn btn-dark btn-lg" href="#contact">Підключити свій будинок</a>
-                    <a class="btn btn-light btn-lg" href="demo.html">Спробувати демо</a>
-                </div>
+                </form>
             </div>
         </section>
     </main>
 
     <footer class="site-footer">
         <div class="wrap footer-inner">
-            <div class="footer-brand">
-                <a class="brand" href="landing.html"><img src="assets/icons/icon-192x192.png" width="36" height="36" alt="" loading="lazy"><span><b>Кабінет ОСББ</b><small>Створено для ОСББ «Успіх-25»</small></span></a>
-                <p>На знімках і в зразку квитанції — умовні дані.</p>
-            </div>
-            <div class="footer-col">
-                <b>Контакти</b>
-                <a href="tel:+380973106996">+380 97 310 69 96</a>
-                <a href="mailto:kovalenkoserhii2107@gmail.com">kovalenkoserhii2107@gmail.com</a>
-                <span>Сергій Коваленко</span>
-            </div>
-            <div class="footer-col">
-                <b>Застосунок</b>
+            <p><b>Кабінет ОСББ</b> Створено для ОСББ «Успіх-25». На знімках, фасаді й квитанції умовні дані.</p>
+            <nav aria-label="Нижнє меню">
+                <a href="demo.html">Демо</a>
                 <a href="index.html">Увійти в кабінет</a>
-                <a href="#roles">Для кого</a>
-                <a href="#features">Можливості</a>
-                <a href="#contact">Підключити будинок</a>
-            </div>
+                <a href="tel:+380973106996">+380 97 310 69 96</a>
+                <a href="mailto:kovalenkoserhii2107@gmail.com">Написати</a>
+            </nav>
         </div>
     </footer>
 
-    <!-- Лише на телефоні: дії завжди під рукою -->
-    <div class="m-cta" id="mCta" aria-label="Швидкий звʼязок">
-        <a class="btn btn-light" href="tel:+380973106996"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>Подзвонити</a>
-        <a class="btn btn-dark" href="#contact">Залишити заявку</a>
+    <div class="m-cta" id="mCta">
+        <a class="btn btn-line" href="tel:+380973106996">Подзвонити</a>
+        <a class="btn btn-enamel" href="#contact">Залишити заявку</a>
     </div>
-
-    <dialog class="shot-dialog" id="shotDialog" aria-labelledby="shotTitle">
-        <div class="shot-bar"><b id="shotTitle">Екран застосунку</b><button type="button" data-close-dialog aria-label="Закрити"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-        <img id="shotImage" alt="">
-    </dialog>
 </body>
 </html>
