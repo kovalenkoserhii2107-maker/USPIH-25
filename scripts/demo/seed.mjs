@@ -268,6 +268,17 @@ export async function makeSeed(serverUrl) {
     // ---------- 11. Світло, оголошення, звернення, чат ----------
     await db.doc('status/power').set({ isOn: true, changedAt: at('2026-01-20', '07:42') });
     for (const [d, t, isOn] of [['2026-01-18', '08:00', false], ['2026-01-18', '12:00', true], ['2026-01-19', '18:00', false], ['2026-01-19', '22:00', true], ['2026-01-20', '04:00', false], ['2026-01-20', '07:42', true]]) await db.collection('power_log').add({ isOn, at: at(d, t) });
+    // Графік ДТЕК: сьогодні узгоджений із журналом світла (ніч без світла, о 09:30 воно є),
+    // а завтрашній «змінили» — на циферблаті видно додане й скасоване.
+    const minutes = v => Number(v.slice(0, 2)) * 60 + Number(v.slice(3));
+    const off = (...list) => list.map(range => { const [from, to] = range.split('-'); return { from, to, hours: (minutes(to) - minutes(from)) / 60, maybe: false }; });
+    const today = off('04:00-07:30', '11:00-14:30', '18:00-21:30');
+    const tomorrow = off('02:00-05:30', '09:00-14:00', '20:00-23:00');
+    await db.doc('osbb_settings/power').set({ dtekGroup: 'GPV3.1' });
+    await db.doc('status/schedule').set({ group: 'GPV3.1', groupName: 'Черга 3.1',
+        days: { '2026-01-20': today, '2026-01-21': tomorrow }, previous: { '2026-01-21': off('02:00-05:30', '09:00-12:30', '16:00-19:30') },
+        week: Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(d => [String(d), d % 2 ? tomorrow : today])),
+        sourceUpdated: '20.01.2026 06:40', fetchedAt: at('2026-01-20', '09:00') });
     const announce = [
         ['Квитанції за січень', 'Нарахування за січень сформовано — сума до сплати вже у вашому кабінеті. Оплатити можна карткою в застосунку або за реквізитами з квитанції.', '2026-01-02'],
         ['Загальні збори співвласників', 'Правління скликає загальні збори щодо ремонту покрівли над під’їздом № 2 і встановлення відеоспостереження. Голосувати можна в застосунку до 1 лютого.', '2026-01-08'],
