@@ -46,19 +46,23 @@ const slotsText = (slots) => slots.length
 // «GPV3.1» → «Черга 3.1», якщо ДТЕК не дав власної назви.
 const queueName = (data) => String(data.groupName || data.group || '').replace(/^GPV/, 'Черга ');
 
-/** Сьогодні й завтра за фактичним графіком — циферблатом, по одній добі. */
-function factDaysHtml(data) {
+/**
+ * Сьогодні й завтра циферблатом, по одній добі. Немає фактичного графіка на
+ * сьогодні — показуємо «можливі» відключення з тижневого шаблону. На завтра
+ * шаблоном не лякаємо: доки ДТЕК графік не оприлюднив, вкладки немає.
+ */
+function dialDaysHtml(data) {
     const now = new Date();
     const days = [['Сьогодні', now], ['Завтра', new Date(now.getTime() + 86400000)]]
         .map(([name, d]) => ({ name, key: kyivDate(d), ...slotsFor(data, d) }))
-        .filter(x => x.fact);
+        .filter((x, i) => x.fact || (i === 0 && x.slots.length));
     if (!days.length) return '';
     const tabs = days.length > 1
-        ? `<div class="dial-tabs" role="group" aria-label="День графіка">${days.map((day, i) =>
+        ? `<div class="outage-tabs" role="group" aria-label="День графіка">${days.map((day, i) =>
             `<button type="button" data-dial-day="${i}" aria-pressed="${i === 0}">${day.name}</button>`).join('')}</div>`
-        : `<p class="dial-single">${days[0].name}</p>`;
-    return `<div class="dial">${tabs}${days.map((day, i) => `<div data-dial-panel="${i}"${i ? ' hidden' : ''}>${dialHtml({
-        dateKey: day.key, queue: queueName(data), slots: day.slots,
+        : `<p class="outage-single">${days[0].name}</p>`;
+    return `<div class="outage-dial">${tabs}${days.map((day, i) => `<div data-dial-panel="${i}"${i ? ' hidden' : ''}>${dialHtml({
+        dateKey: day.key, queue: queueName(data), slots: day.fact ? day.slots : day.slots.map(s => ({ ...s, maybe: true })),
         previous: data.previous?.[day.key], updated: data.sourceUpdated
     })}</div>`).join('')}</div>`;
 }
@@ -89,16 +93,18 @@ function renderState(data) {
             <span>${slots.length ? slotsText(slots) : '<i>без відключень</i>'}</span>
         </div>`;
     }).join('');
-    const fact = factDaysHtml(data);
+    const dial = dialDaysHtml(data);
+    const { fact } = slotsFor(data, new Date());
 
     // Чергу й дату даних ДТЕК циферблат показує сам.
     host.innerHTML = `
-        ${fact ? '' : `<div class="dtek-head">
+        ${dial ? '' : `<div class="dtek-head">
             <b>${escapeHtml(queueName(data))}</b>
             <span>${data.sourceUpdated ? `дані ДТЕК від ${escapeHtml(data.sourceUpdated)}` : ''}</span>
         </div>`}
-        ${fact || '<p class="dtek-note">Фактичного графіка на сьогодні ДТЕК не публікує — нижче тижневий графік можливих відключень.</p>'}
-        ${Object.keys(week).length ? `<details class="dtek-week"${fact ? '' : ' open'}><summary>Тижневий графік можливих відключень</summary><div class="dtek-rows">${rows}</div></details>` : ''}
+        ${dial}
+        ${fact ? '' : '<p class="dtek-note">Фактичного графіка на сьогодні немає — показано можливі відключення з тижневого графіка.</p>'}
+        ${Object.keys(week).length ? `<details class="dtek-week"${dial ? '' : ' open'}><summary>Тижневий графік можливих відключень</summary><div class="dtek-rows">${rows}</div></details>` : ''}
         ${data.lastError ? `<p class="dtek-note dtek-error">Останнє оновлення не вдалося: ${escapeHtml(data.lastError)}</p>` : ''}
         <p class="dtek-note">Оновлено ${data.fetchedAt ? escapeHtml(formatDateTime(data.fetchedAt)) : '—'}</p>`;
     bindDial(host);
@@ -220,19 +226,21 @@ const dtekDay = (d) => d.getDay() === 0 ? 7 : d.getDay();
  */
 export function scheduleNow(data, now = new Date()) {
     if (!data || (!data.week && !data.days)) return null;
-    const today = slotsFor(data, now).slots;
+    const { slots: today, fact } = slotsFor(data, now);
     const mins = now.getHours() * 60 + now.getMinutes();
 
     const current = today.find(s => hhmmToMin(s.from) <= mins && mins < hhmmToMin(s.to));
-    if (current) return { state: 'off', to: current.to };
+    if (current) return { state: 'off', to: current.to, possible: !fact || Boolean(current.maybe) };
 
     const next = today.find(s => hhmmToMin(s.from) > mins);
-    if (next) return { state: 'soon', from: next.from, to: next.to };
+    if (next) return { state: 'soon', from: next.from, to: next.to, possible: !fact || Boolean(next.maybe) };
 
     // Сьогодні більше нічого — дивимось на завтра, інакше ввечері
     // блок мовчав би, хоч уранці відключення вже заплановане.
-    const tomorrow = slotsFor(data, new Date(now.getTime() + 86400000)).slots;
-    if (tomorrow.length) return { state: 'tomorrow', from: tomorrow[0].from, to: tomorrow[0].to };
+    // Якщо сьогодні графік фактичний, а завтрашнього ще немає, — не вгадуємо.
+    const tomorrow = slotsFor(data, new Date(now.getTime() + 86400000));
+    const first = tomorrow.slots[0];
+    if (first && (tomorrow.fact || !fact)) return { state: 'tomorrow', from: first.from, to: first.to, possible: !tomorrow.fact || Boolean(first.maybe) };
     return { state: 'clear' };
 }
 
@@ -262,9 +270,9 @@ function scheduleHtml(s, now = new Date()) {
         </button>`;
     }
     const v = {
-        off: { label: 'Зараз за графіком без світла', time: `до ${escapeHtml(s.to)}`, when: untilText(s.to, now).replace('через', 'ще') },
-        soon: { label: 'Наступне відключення', time: `${escapeHtml(s.from)} – ${escapeHtml(s.to)}`, when: untilText(s.from, now) },
-        tomorrow: { label: 'Наступне відключення', time: `${escapeHtml(s.from)} – ${escapeHtml(s.to)}`, when: 'завтра' }
+        off: { label: s.possible ? 'Зараз можливе відключення' : 'Зараз за графіком без світла', time: `до ${escapeHtml(s.to)}`, when: untilText(s.to, now).replace('через', 'ще') },
+        soon: { label: s.possible ? 'Можливе відключення' : 'Наступне відключення', time: `${escapeHtml(s.from)} – ${escapeHtml(s.to)}`, when: untilText(s.from, now) },
+        tomorrow: { label: s.possible ? 'Можливе відключення' : 'Наступне відключення', time: `${escapeHtml(s.from)} – ${escapeHtml(s.to)}`, when: 'завтра' }
     }[s.state];
     return `<button type="button" class="pw-next pw-next-${s.state}" id="openScheduleBtn" aria-label="${v.label}: ${v.time}, ${v.when}. Відкрити графік">
         <span class="pw-next-icon">${BOLT}</span>
@@ -314,11 +322,12 @@ function renderScheduleSheet(data) {
     const week = data.week || {};
     const todayKey = String(dtekDay(new Date()));
 
-    const fact = factDaysHtml(data);
+    const dial = dialDaysHtml(data);
+    const { fact } = slotsFor(data, new Date());
     host.innerHTML = `
-        ${fact || `<p class="sched-src">${escapeHtml(queueName(data))} · графік ДТЕК${
+        ${dial || `<p class="sched-src">${escapeHtml(queueName(data))} · графік ДТЕК${
             data.sourceUpdated ? ` від ${escapeHtml(data.sourceUpdated)}` : ''}</p>`}
-        <details class="sched-week"${fact ? '' : ' open'}><summary>Тижневий графік можливих відключень</summary>
+        <details class="sched-week"${dial ? '' : ' open'}><summary>Тижневий графік можливих відключень</summary>
         <div class="sched-days">
             ${Object.keys(DAYS_FULL).map(d => {
                 const slots = week[d] || [];
@@ -330,7 +339,7 @@ function renderScheduleSheet(data) {
                 </div>`;
             }).join('')}
         </div></details>
-        <p class="sched-note">${fact ? 'Сьогодні й завтра — фактичний графік ДТЕК для черги будинку.' : 'Це графік можливих відключень.'} Реальне відключення
+        <p class="sched-note">${fact ? 'Це фактичний графік ДТЕК для черги будинку.' : 'Фактичного графіка на сьогодні немає — показано можливі відключення.'} Реальне відключення
             може не збігтися з графіком — застосунок показує справжній стан світла вгорі екрана.</p>`;
     bindDial(host);
 }

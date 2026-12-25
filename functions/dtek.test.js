@@ -59,3 +59,40 @@ test('попередній графік лишається до наступно
     // «можливі» відключення зміною не вважаються
     assert.deepEqual(previousDays({ group: 'G', days: { d1: [iv('01:00', '02:00', true)] } }, 'G', { d1: [] }), {});
 });
+
+// Скорочені дані у вигляді, який віддають сайт ДТЕК і дзеркало.
+const feed = (update, value) => ({
+    preset: { data: { 'GPV3.1': { 5: { 1: 'maybe' } } }, sch_names: { 'GPV3.1': 'Черга 3.1' }, updateFact: update },
+    fact: { data: { 1798149600: { 'GPV3.1': { 1: value } } }, update, today: 1798149600 }
+});
+const page = f => `<script>DisconSchedule.preset = ${JSON.stringify(f.preset)}; DisconSchedule.fact = ${JSON.stringify(f.fact)};</script>`;
+const fakeFetch = (site, mirror) => async url => {
+    const body = url.includes('dtek-oem') ? site : mirror;
+    return body === null ? { ok: false, status: 403 } : { ok: true, status: 200, text: async () => body };
+};
+
+test('сайт ДТЕК не пускає — графік береться з дзеркала', async () => {
+    const { loadSchedule, URL_MIRROR } = require('./dtek');
+    const mirror = JSON.stringify(feed('24.12.2026 21:27', 'yes'));
+    for (const site of [null, '<title>Перевірка</title>']) {
+        const { parsed, source, problems } = await loadSchedule('GPV3.1', fakeFetch(site, mirror));
+        assert.equal(source, URL_MIRROR);
+        assert.deepEqual(parsed.fact.days['GPV3.1']['2026-12-25'], []);
+        assert.equal(parsed.names['GPV3.1'], 'Черга 3.1');
+        assert.equal(problems.length, 1);
+    }
+});
+
+test('з двох джерел береться свіжіше, за однакових — сайт ДТЕК', async () => {
+    const { loadSchedule, URL_MIRROR, URL_SHUTDOWNS } = require('./dtek');
+    const old = feed('02.12.2026 15:25', 'no'), fresh = feed('24.12.2026 21:27', 'yes');
+    assert.equal((await loadSchedule('GPV3.1', fakeFetch(page(old), JSON.stringify(fresh)))).source, URL_MIRROR);
+    assert.equal((await loadSchedule('GPV3.1', fakeFetch(page(fresh), JSON.stringify(old)))).source, URL_SHUTDOWNS);
+    assert.equal((await loadSchedule('GPV3.1', fakeFetch(page(fresh), JSON.stringify(fresh)))).source, URL_SHUTDOWNS);
+});
+
+test('обидва джерела недоступні або без черги — помилка з причинами', async () => {
+    const { loadSchedule } = require('./dtek');
+    await assert.rejects(loadSchedule('GPV3.1', fakeFetch(null, 'не json')), /ДТЕК: відповідь 403.*дзеркало: немає графіка|дзеркало: немає графіка.*ДТЕК: відповідь 403/);
+    await assert.rejects(loadSchedule('GPV9.9', fakeFetch(null, JSON.stringify(feed('24.12.2026 21:27', 'yes')))), /черги GPV9\.9 немає/);
+});

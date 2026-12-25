@@ -296,7 +296,7 @@ exports.updatePowerStatus = onRequest(
 // нічого не пише — вгадувати чергу за адресою ми не беремося.
 // ============================================================
 const { onSchedule } = require('firebase-functions/v2/scheduler');
-const { URL_SHUTDOWNS, parseSchedule, previousDays } = require('./dtek');
+const { loadSchedule, previousDays } = require('./dtek');
 
 const SCHEDULE_REGION = 'europe-central2';
 
@@ -309,44 +309,11 @@ async function refreshSchedule() {
         return { skipped: true };
     }
 
-    let res;
-    let lastError;
-    for (let attempt = 1; attempt <= 3; attempt++) {
-        try {
-            res = await fetch(URL_SHUTDOWNS, {
-                signal: AbortSignal.timeout(12000),
-                // Як звичайний браузер: сайт ДТЕК стоїть за захистом від ботів
-                // і на «машинний» запит може віддати сторінку без графіка.
-                headers: {
-                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
-                    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-                    'Accept-Language': 'uk-UA,uk;q=0.9,en;q=0.6',
-                    'Cache-Control': 'no-cache'
-                }
-            });
-            if (res.ok || res.status < 500) break;
-            throw new Error(`ДТЕК відповів ${res.status}`);
-        } catch (error) {
-            lastError = error;
-            logger.warn('Спроба отримати графік ДТЕК не вдалася', { attempt, error: error.message });
-            if (attempt < 3) await new Promise(resolve => setTimeout(resolve, attempt * 500));
-        }
-    }
-    if (!res) throw lastError || new Error('ДТЕК не відповів');
-    if (!res.ok) throw new Error(`ДТЕК відповів ${res.status}`);
-
-    const html = await res.text();
-    const parsed = parseSchedule(html);
-    if (!parsed) {
-        // Кажемо, що саме прийшло замість графіка: заголовок сторінки
-        // одразу видає захист від ботів чи зміну сайту.
-        const title = (html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] || '').trim().slice(0, 80);
-        throw new Error(`На сторінці ДТЕК немає графіка${title ? ` (сторінка «${title}»)` : ''}, ${html.length} байт`);
-    }
+    const { parsed, source, problems } = await loadSchedule(group);
+    if (problems.length) logger.warn('Одне з джерел графіка недоступне', { problems });
 
     const week = parsed.week[group] || null;
     const days = parsed.fact?.days[group] || null;
-    if (!week && !days) throw new Error(`Черги ${group} немає у графіку ДТЕК`);
 
     // Читаємо до запису: після set() попередню чергу й графік не дізнатися.
     const stored = (await db.doc('status/schedule').get()).data();
@@ -362,7 +329,7 @@ async function refreshSchedule() {
         // наскільки свіжий графік — сторінку могли не міняти тижнями.
         sourceUpdated: parsed.updatedText || '',
         fetchedAt: FieldValue.serverTimestamp(),
-        source: URL_SHUTDOWNS
+        source
     }, { merge: true });
     // Фактичний графік на сьогодні й завтра — саме він на сайті ДТЕК у
     // таблиці «Графік відключень». update замінює поле цілком (set із
