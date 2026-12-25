@@ -54,3 +54,20 @@ test('лише можливі відключення: не «світло вес
     assert.match(html, /можливе відключення/);
     assert.match(html, />9</);
 });
+
+test('стрілка «зараз»: минуле в тіні, поточне відключення позначене', () => {
+    const day = { dateKey: '2026-12-25', queue: 'Черга 3.1', slots: [iv('01:00', '08:00'), iv('11:30', '18:30'), iv('22:00', '24:00')] };
+    const html = dialHtml({ ...day, now: 12 * 60 + 16 });
+    assert.match(html, /data-kind="now"/);
+    assert.match(html, /data-kind="past"/);
+    assert.match(html, />12:16</);
+    assert.match(html, /is-past"><b>01:00 – 08:00<\/b><span>минуло/);
+    assert.match(html, /<b>11:30 – 18:30<\/b><span>7 год<\/span><em class="is-now">зараз/);
+    assert.equal(html.match(/is-past/g).length, 1);
+    assert.doesNotMatch(html, /NaN|undefined/);
+    // завтра й опівночі тіні немає
+    assert.doesNotMatch(dialHtml(day), /data-kind="(now|past)"|минуло|зараз/);
+    const midnight = dialHtml({ ...day, now: 0 });
+    assert.match(midnight, />00:00</);
+    assert.doesNotMatch(midnight, /data-kind="past"|NaN/);
+});

@@ -46,6 +46,17 @@ const slotsText = (slots) => slots.length
 // «GPV3.1» → «Черга 3.1», якщо ДТЕК не дав власної назви.
 const queueName = (data) => String(data.groupName || data.group || '').replace(/^GPV/, 'Черга ');
 
+/** Хвилини від півночі за Києвом — для стрілки «зараз». */
+const kyivMinutes = (d) => {
+    const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d).split(':').map(Number);
+    return h * 60 + m;
+};
+
+const dayDialHtml = (data, day, now) => dialHtml({
+    dateKey: day.key, queue: queueName(data), slots: day.fact ? day.slots : day.slots.map(s => ({ ...s, maybe: true })),
+    previous: data.previous?.[day.key], updated: data.sourceUpdated, now: day.key === kyivDate(now) ? kyivMinutes(now) : null
+});
+
 /**
  * Сьогодні й завтра циферблатом, по одній добі. Немає фактичного графіка на
  * сьогодні — показуємо «можливі» відключення з тижневого шаблону. На завтра
@@ -61,14 +72,18 @@ function dialDaysHtml(data) {
         ? `<div class="outage-tabs" role="group" aria-label="День графіка">${days.map((day, i) =>
             `<button type="button" data-dial-day="${i}" aria-pressed="${i === 0}">${day.name}</button>`).join('')}</div>`
         : `<p class="outage-single">${days[0].name}</p>`;
-    return `<div class="outage-dial">${tabs}${days.map((day, i) => `<div data-dial-panel="${i}"${i ? ' hidden' : ''}>${dialHtml({
-        dateKey: day.key, queue: queueName(data), slots: day.fact ? day.slots : day.slots.map(s => ({ ...s, maybe: true })),
-        previous: data.previous?.[day.key], updated: data.sourceUpdated
-    })}</div>`).join('')}</div>`;
+    return `<div class="outage-dial">${tabs}${days.map((day, i) => `<div data-dial-panel="${i}"${i ? ' hidden' : ''}>${dayDialHtml(data, day, now)}</div>`).join('')}</div>`;
 }
 
-/** Перемикач «Сьогодні / Завтра» всередині щойно намальованого блока. */
-function bindDial(host) {
+/** Перемикач «Сьогодні / Завтра» і хід стрілки в щойно намальованому блоці. */
+function bindDial(host, data) {
+    const today = host.querySelector('[data-dial-panel="0"]');
+    const key = kyivDate(new Date());
+    const timer = today && setInterval(() => {
+        const now = new Date();
+        if (!today.isConnected || kyivDate(now) !== key) { clearInterval(timer); return; }
+        if (today.offsetParent) today.innerHTML = dayDialHtml(data, { key, ...slotsFor(data, now) }, now);
+    }, 30000);
     const buttons = [...host.querySelectorAll('[data-dial-day]')];
     buttons.forEach(button => button.addEventListener('click', () => {
         buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
@@ -107,7 +122,7 @@ function renderState(data) {
         ${Object.keys(week).length ? `<details class="dtek-week"${dial ? '' : ' open'}><summary>Тижневий графік можливих відключень</summary><div class="dtek-rows">${rows}</div></details>` : ''}
         ${data.lastError ? `<p class="dtek-note dtek-error">Останнє оновлення не вдалося: ${escapeHtml(data.lastError)}</p>` : ''}
         <p class="dtek-note">Оновлено ${data.fetchedAt ? escapeHtml(formatDateTime(data.fetchedAt)) : '—'}</p>`;
-    bindDial(host);
+    bindDial(host, data);
 }
 
 async function save(btn) {
@@ -177,6 +192,8 @@ function renderAdminRow(cfgGroup, sched) {
 
     document.getElementById('openDtekBtn').addEventListener('click', async () => {
         const { openSheet } = await import('./ui.js');
+        // Вікно намальоване ще під час входу — стрілка «зараз» мала відстати.
+        renderState(sched);
         openSheet('dtekPopup');
     });
 }
@@ -339,7 +356,6 @@ function renderScheduleSheet(data) {
                 </div>`;
             }).join('')}
         </div></details>
-        <p class="sched-note">${fact ? 'Це фактичний графік ДТЕК для черги будинку.' : 'Фактичного графіка на сьогодні немає — показано можливі відключення.'} Реальне відключення
-            може не збігтися з графіком — застосунок показує справжній стан світла вгорі екрана.</p>`;
-    bindDial(host);
+        <p class="sched-note">${fact ? '' : 'Точного графіка на сьогодні немає — показано можливі відключення. '}Чи є світло насправді — на головному екрані.</p>`;
+    bindDial(host, data);
 }

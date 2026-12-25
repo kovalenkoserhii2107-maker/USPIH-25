@@ -3478,6 +3478,8 @@ select.field-input {
 /* Фактичний графік на сьогодні й завтра — головне; тиждень — довідка під ним. */
 /* ---------- Графік доби: циферблат (js/power-dial.js) ---------- */
 .outage-dial { margin-bottom: 12px; }
+/* Вікно графіка гортається лише вгору-вниз: малюнок не їздить убік. */
+#scheduleBody, #dtekPopup .sheet-body { overflow-x: hidden; touch-action: pan-y pinch-zoom; }
 .outage-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 8px; padding: 3px; border-radius: var(--r-md); background: var(--surface-2); }
 .outage-tabs button { min-height: 40px; border: 0; border-radius: calc(var(--r-md) - 3px); background: transparent; color: var(--ink-2); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .outage-tabs button[aria-pressed="true"] { background: #fff; color: #151A23; box-shadow: 0 1px 3px rgba(15, 23, 42, .14); }
@@ -3488,8 +3490,10 @@ select.field-input {
 .outage-head b { display: block; font-size: 26px; font-weight: 800; line-height: 1.1; }
 .outage-head div > span { display: block; font-size: 16px; font-weight: 700; color: #2E3A4E; }
 .outage-queue { padding: 6px 14px; border-radius: 999px; background: #1F242D; color: #fff; font-size: 13px; font-weight: 800; white-space: nowrap; }
-.outage-svg { display: block; width: 100%; max-width: 440px; height: auto; margin: 6px auto 10px; }
-.outage-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.outage-face { position: relative; max-width: 440px; margin: 6px auto 10px; }
+.outage-sky { position: absolute; border-radius: 50%; }
+.outage-svg { position: relative; display: block; width: 100%; height: auto; }
+.outage-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .outage-iv { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; min-height: 48px; padding: 8px 10px 8px 16px; border-radius: 10px;
     background: #1F242D; box-shadow: inset 5px 0 0 #C41E1E; color: #fff; }
 .outage-iv b { font-size: 16px; font-weight: 800; white-space: nowrap; }
@@ -3497,6 +3501,9 @@ select.field-input {
 .outage-iv em { position: absolute; right: 8px; top: -9px; padding: 1px 8px; border: 1.5px solid #1F242D; border-radius: 999px; background: #fff; color: #151A23; font-size: 11px; font-style: normal; font-weight: 800; }
 .outage-iv.is-maybe { background: #fff; box-shadow: inset 5px 0 0 #98A3B6; color: #151A23; }
 .outage-iv.is-maybe span { background: #ECEFF3; color: #2E3A4E; }
+.outage-iv em.is-now { border-color: #fff; background: #0B63E0; color: #fff; }
+.outage-iv.is-past { background: #E6E9EE; box-shadow: inset 5px 0 0 #C3CBD8; color: #5C6678; }
+.outage-iv.is-past span { background: none; padding: 0; color: #5C6678; }
 .outage-iv.is-gone { background: #E8EBF0; box-shadow: none; color: #5C6678; }
 .outage-iv.is-gone s { font-size: 16px; font-weight: 800; }
 .outage-iv.is-gone span { background: none; padding: 0; color: #5C6678; }
@@ -3507,7 +3514,8 @@ select.field-input {
 .outage-legend span::before { content: ""; width: 14px; height: 12px; border: 1px solid #98A3B6; border-radius: 3px; }
 .outage-legend .k-on::before { background: #fff; }
 .outage-legend .k-off::before { background: #1F242D; }
-.outage-legend .k-maybe::before { background: #CDD3DD; }
+.outage-legend .k-maybe::before { background: #A3B0C4; }
+.outage-legend .k-past::before { background: #E6E9EE; border-color: #D3D9E2; }
 .outage-legend .k-added::before { background: repeating-linear-gradient(135deg, #1F242D 0 3px, #4B5670 3px 5px); }
 .outage-legend .k-gone::before { background: repeating-linear-gradient(135deg, #fff 0 3px, #D3D9E2 3px 5px); }
 .outage-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; margin-top: 12px; font-size: 12px; color: #3A4458; }
