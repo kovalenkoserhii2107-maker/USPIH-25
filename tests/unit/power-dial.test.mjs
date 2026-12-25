@@ -47,3 +47,10 @@ test('картка доби: інтервали, порожній день і е
     assert.match(clear, /Відключень не заплановано/);
     assert.match(clear, /весь день/);
 });
+
+test('лише можливі відключення: не «світло весь день» і не точні години', () => {
+    const html = dialHtml({ dateKey: '2026-12-25', queue: 'Черга 3.1', slots: [iv('01:00', '08:00', true), iv('22:00', '24:00', true)] });
+    assert.doesNotMatch(html, /весь день|Відключень не заплановано|data-kind="off"|k-off/);
+    assert.match(html, /можливе відключення/);
+    assert.match(html, />9</);
+});

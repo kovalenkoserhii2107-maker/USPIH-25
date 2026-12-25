@@ -98,9 +98,10 @@ export function dayPlan(slots, previousSlots) {
         ...runs(removed).map(([a, b]) => ({ a, b, kind: 'gone', added: 0 }))
     ].sort((x, y) => x.a - y.a);
     const off = [...day].filter(v => v === OFF).length;
+    const maybe = [...day].filter(v => v === MAYBE).length;
     const wasOff = old ? [...old].filter(v => v === OFF).length : off;
     return {
-        day, cards, off, on: [...day].filter(v => v === ON).length, delta: off - wasOff,
+        day, cards, off, maybe, on: [...day].filter(v => v === ON).length, delta: off - wasOff,
         addedRuns: runs(added), removedRuns: runs(removed)
     };
 }
@@ -159,11 +160,11 @@ function sector(r0, r1, a0, a1) {
 }
 const angularDistance = (a, b) => { const x = Math.abs(a - b) % 360; return Math.min(x, 360 - x); };
 
-/** Плашки з точним часом початку й кінця кожного відключення. */
-function timeMarks(day) {
+/** Плашки з точним часом початку й кінця кожного відключення (kind — точного чи можливого). */
+function timeMarks(day, wanted) {
     const marks = [];
     for (const [kind, a, b] of segments(day)) {
-        if (kind !== OFF || b - a >= 48) continue;
+        if (kind !== wanted || b - a >= 48) continue;
         marks.push({ deg: (a * 7.5) % 360, label: clock(a % 48), start: true });
         marks.push({ deg: (b * 7.5) % 360, label: clock(b === 48 ? 48 : b % 48), start: false });
     }
@@ -187,7 +188,7 @@ let dialSeq = 0;
 function dialSvg(dateKey, plan) {
     const id = `dial${++dialSeq}`;
     const weight = dayWeight(dateKey);
-    const marks = timeMarks(plan.day);
+    const marks = timeMarks(plan.day, plan.off ? OFF : MAYBE);
     const parts = [];
     const text = (x, y, value, size, fill, w = 700) =>
         `<text x="${x}" y="${y}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="middle" dominant-baseline="central">${value}</text>`;
@@ -240,7 +241,7 @@ function dialSvg(dateKey, plan) {
     parts.push(`<g mask="url(#${id}-mask)">${sky.join('')}</g>`);
 
     // підписи годин, крім тих, де стоїть плашка з точним часом
-    let left = -(R_OUT + 62), right = R_OUT + 62, top = -(R_OUT + 62), bottom = R_OUT + 62;
+    let left = -(R_OUT + 74), right = R_OUT + 74, top = -(R_OUT + 74), bottom = R_OUT + 74;
     for (let h = 0; h < 24; h++) {
         if (marks.some(m => angularDistance(h * 15, m.deg) < 12)) continue;
         const major = h % 6 === 0;
@@ -260,7 +261,10 @@ function dialSvg(dateKey, plan) {
 
     // центр
     const off = plan.off / 2;
-    if (plan.off) {
+    if (!plan.off && plan.maybe) {
+        parts.push(text(0, -112, 'можливо', 38, C.sub), text(0, -74, 'без світла', 38, C.sub),
+            text(0, 16, hours(plan.maybe), 140, C.ink, 800), text(0, 106, hoursWord(plan.maybe / 2), 38, C.sub));
+    } else if (plan.off) {
         parts.push(text(0, -100, 'без світла', 38, C.sub), text(0, 0, hours(plan.off), 150, C.ink, 800), text(0, 96, hoursWord(off), 38, C.sub));
     } else {
         parts.push(text(0, -30, 'Світло', 76, C.good, 800), text(0, 50, 'весь день', 58, C.ink, 800));
@@ -272,17 +276,17 @@ function dialSvg(dateKey, plan) {
     }
 
     const half = Math.max(-left, right);
-    const label = plan.off
+    const label = !plan.off && plan.maybe ? `Можливі відключення: ${plan.cards.filter(c => c.kind === 'maybe').map(c => `з ${clock(c.a)} до ${clock(c.b)}`).join(', ')}` : plan.off
         ? `Без світла ${hours(plan.off)} ${hoursWord(off)}: ${plan.cards.filter(c => c.kind === 'off').map(c => `з ${clock(c.a)} до ${clock(c.b)}`).join(', ')}`
         : 'Відключень не заплановано';
-    return `<svg class="dial-svg" viewBox="${round(-half)} ${round(top)} ${round(half * 2)} ${round(bottom - top)}" role="img" aria-label="${label}">${parts.join('')}</svg>`;
+    return `<svg class="outage-svg" viewBox="${round(-half)} ${round(top)} ${round(half * 2)} ${round(bottom - top)}" role="img" aria-label="${label}">${parts.join('')}</svg>`;
 }
 
 function cardHtml(card) {
     const time = `${clock(card.a)} – ${clock(card.b)}`;
-    if (card.kind === 'gone') return `<li class="dial-iv is-gone"><s>${time}</s><span>скасовано</span></li>`;
+    if (card.kind === 'gone') return `<li class="outage-iv is-gone"><s>${time}</s><span>скасовано</span></li>`;
     const tag = card.added ? `<em>+${card.added < card.b - card.a ? `${hours(card.added)} год` : 'нове'}</em>` : '';
-    return `<li class="dial-iv${card.kind === 'maybe' ? ' is-maybe' : ''}"><b>${time}</b>`
+    return `<li class="outage-iv${card.kind === 'maybe' ? ' is-maybe' : ''}"><b>${time}</b>`
         + `<span>${card.kind === 'maybe' ? 'можливо' : `${hours(card.b - card.a)} год`}</span>${tag}</li>`;
 }
 
@@ -294,19 +298,19 @@ export function dialHtml({ dateKey, queue, slots, previous, updated }) {
     const plan = dayPlan(slots, previous);
     const noon = new Date(`${dateKey}T12:00:00Z`);
     const changed = plan.addedRuns.length || plan.removedRuns.length;
-    return `<div class="dial-card">
-        <div class="dial-head">
+    return `<div class="outage-card">
+        <div class="outage-head">
             <div><b>${DAYS[noon.getUTCDay()]}</b><span>${noon.getUTCDate()} ${MONTHS[noon.getUTCMonth()]}</span></div>
-            ${queue ? `<span class="dial-queue">${esc(queue)}</span>` : ''}
+            ${queue ? `<span class="outage-queue">${esc(queue)}</span>` : ''}
         </div>
         ${dialSvg(dateKey, plan)}
         ${plan.cards.length
-            ? `<ul class="dial-list">${plan.cards.map(cardHtml).join('')}</ul>`
-            : '<p class="dial-clear">Відключень не заплановано</p>'}
-        ${changed ? `<div class="dial-legend">${plan.addedRuns.length ? '<span class="k-added">додано</span>' : ''}${plan.removedRuns.length ? '<span class="k-gone">скасовано</span>' : ''}</div>` : ''}
-        <div class="dial-foot">
+            ? `<ul class="outage-list">${plan.cards.map(cardHtml).join('')}</ul>`
+            : '<p class="outage-clear">Відключень не заплановано</p>'}
+        ${changed ? `<div class="outage-legend">${plan.addedRuns.length ? '<span class="k-added">додано</span>' : ''}${plan.removedRuns.length ? '<span class="k-gone">скасовано</span>' : ''}</div>` : ''}
+        <div class="outage-foot">
             <span>${updated ? `Оновлено ДТЕК: ${esc(updated)}` : ''}</span>
-            <div class="dial-legend"><span class="k-on">світло є</span><span class="k-off">відключення</span></div>
+            <div class="outage-legend"><span class="k-on">світло є</span>${plan.off || !plan.maybe ? '<span class="k-off">відключення</span>' : ''}${plan.maybe ? '<span class="k-maybe">можливе відключення</span>' : ''}</div>
         </div>
     </div>`;
 }

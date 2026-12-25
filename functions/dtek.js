@@ -12,6 +12,10 @@
 // ============================================================
 
 const URL_SHUTDOWNS = 'https://www.dtek-oem.com.ua/ua/shutdowns';
+// Відкрите дзеркало тих самих даних ДТЕК (fact і preset у JSON) — ним живе й
+// бот LightOff. Сайт ДТЕК стоїть за захистом від ботів і буває недоступний
+// для сервера: у грудні 2026 графік у застосунку три тижні лишався старим.
+const URL_MIRROR = 'https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/data/odesa.json';
 
 // Словник самого ДТЕК (preset.time_type). Тут він потрібен цілим, бо
 // назва стану оманлива: `yes` означає «світло Є», а не «відключення».
@@ -107,7 +111,10 @@ const kyivDate = (sec) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/K
  *   days: { 'GPV3.1': { '2026-10-17': [ {from,to,hours,maybe} ], ... } }
  */
 function parseFact(html) {
-    const fact = extractAssignment(html, 'fact');
+    return readFact(extractAssignment(html, 'fact'));
+}
+
+function readFact(fact) {
     if (!fact || !fact.data || typeof fact.data !== 'object') return null;
     const days = {};
     for (const [stamp, groups] of Object.entries(fact.data)) {
@@ -131,8 +138,19 @@ function parseFact(html) {
  *   Ключ дня — 1 (понеділок) … 7 (неділя), як у самого ДТЕК.
  */
 function parseSchedule(html) {
-    const preset = extractAssignment(html, 'preset');
-    const fact = parseFact(html);
+    return readSchedule(extractAssignment(html, 'preset'), extractAssignment(html, 'fact'));
+}
+
+/** Те саме з дзеркала: там preset і fact лежать готовим JSON. */
+function parseMirror(text) {
+    try {
+        const { preset, fact } = JSON.parse(text);
+        return readSchedule(preset, fact);
+    } catch { return null; }
+}
+
+function readSchedule(preset, rawFact) {
+    const fact = readFact(rawFact);
     if ((!preset || !preset.data) && !fact) return null;
 
     const week = {};
@@ -158,6 +176,64 @@ function parseSchedule(html) {
     };
 }
 
+// «24.12.2026 21:27» → «202612242127»: рядки порівнюються як дати.
+const updateStamp = (text) => {
+    const m = String(text || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})\s+(\d{1,2}):(\d{2})/);
+    return m ? [m[3], m[2], m[1], m[4], m[5]].map(v => v.padStart(2, '0')).join('') : '';
+};
+
+async function download(fetchFn, url, headers, attempts) {
+    for (let attempt = 1; ; attempt++) {
+        try {
+            const res = await fetchFn(url, { signal: AbortSignal.timeout(12000), headers });
+            if (!res.ok) throw new Error(`відповідь ${res.status}`);
+            return await res.text();
+        } catch (error) {
+            if (attempt >= attempts) throw error;
+            await new Promise(resolve => setTimeout(resolve, attempt * 500));
+        }
+    }
+}
+
+/**
+ * Найсвіжіший графік черги: питаємо і сайт ДТЕК, і дзеркало, беремо той,
+ * який ДТЕК оновив пізніше. Помилка — лише коли не дали обидва.
+ * @returns {Promise<{parsed: Object, source: string, problems: string[]}>}
+ */
+async function loadSchedule(group, fetchFn = fetch) {
+    const fromSite = async () => {
+        // Як звичайний браузер: на «машинний» запит сайт може віддати сторінку без графіка.
+        const html = await download(fetchFn, URL_SHUTDOWNS, {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language': 'uk-UA,uk;q=0.9,en;q=0.6',
+            'Cache-Control': 'no-cache'
+        }, 2);
+        const parsed = parseSchedule(html);
+        if (parsed) return parsed;
+        // Заголовок сторінки одразу видає захист від ботів чи зміну сайту.
+        const title = (html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] || '').trim().slice(0, 80);
+        throw new Error(`немає графіка${title ? ` (сторінка «${title}»)` : ''}, ${html.length} байт`);
+    };
+    const fromMirror = async () => {
+        const parsed = parseMirror(await download(fetchFn, URL_MIRROR, { 'Cache-Control': 'no-cache' }, 2));
+        if (!parsed) throw new Error('немає графіка');
+        return parsed;
+    };
+    const sources = [['ДТЕК', URL_SHUTDOWNS, fromSite], ['дзеркало', URL_MIRROR, fromMirror]];
+    const problems = [], found = [];
+    await Promise.all(sources.map(async ([name, source, load], order) => {
+        try {
+            const parsed = await load();
+            if (!parsed.groups.includes(group)) throw new Error(`черги ${group} немає у графіку`);
+            found.push({ parsed, source, order, stamp: updateStamp(parsed.updatedText) });
+        } catch (error) { problems.push(`${name}: ${error.message}`); }
+    }));
+    if (!found.length) throw new Error(problems.join('; '));
+    found.sort((a, b) => b.stamp.localeCompare(a.stamp) || a.order - b.order);
+    return { parsed: found[0].parsed, source: found[0].source, problems };
+}
+
 // Порівнюємо лише точні відключення: «можливі» на циферблаті не є зміною.
 const exactKey = (slots) => (slots || []).filter(s => !s.maybe).map(s => `${s.from}-${s.to}`).join(',');
 
@@ -179,4 +255,4 @@ function previousDays(stored, group, days) {
     return previous;
 }
 
-module.exports = { previousDays, URL_SHUTDOWNS, STATES, parseSchedule, parseFact, daySlots, extractAssignment, kyivDate };
+module.exports = { loadSchedule, parseMirror, previousDays, URL_SHUTDOWNS, URL_MIRROR, STATES, parseSchedule, parseFact, daySlots, extractAssignment, kyivDate };
