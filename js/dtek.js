@@ -15,6 +15,7 @@ import {
     getFunctions, httpsCallable
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 import { escapeHtml, toast, setBusy, formatDateTime } from './ui.js';
+import { dialHtml } from './power-dial.js';
 
 // Дванадцять черг, як їх називає сам ДТЕК. Список стабільний і
 // короткий, тож тримаємо його тут, а не тягнемо запитом.
@@ -25,7 +26,6 @@ const SETTINGS = 'osbb_settings/power';
 
 // Дата за Києвом — ключ фактичного графіка ДТЕК («2026-10-17»).
 const kyivDate = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(d);
-const dayLabel = (d) => new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', weekday: 'long', day: 'numeric', month: 'long' }).format(d);
 
 /**
  * Відключення на добу: фактичний графік ДТЕК на цю дату (те, що сайт
@@ -43,16 +43,33 @@ const slotsText = (slots) => slots.length
     ? slots.map(s => `${escapeHtml(s.from)}–${escapeHtml(s.to)}${s.maybe ? ' (можливо)' : ''}`).join(', ')
     : '';
 
-/** Сьогодні й завтра за фактичним графіком — так само, як на сайті ДТЕК. */
-function factDaysHtml(data, cls) {
+// «GPV3.1» → «Черга 3.1», якщо ДТЕК не дав власної назви.
+const queueName = (data) => String(data.groupName || data.group || '').replace(/^GPV/, 'Черга ');
+
+/** Сьогодні й завтра за фактичним графіком — циферблатом, по одній добі. */
+function factDaysHtml(data) {
     const now = new Date();
-    const days = [now, new Date(now.getTime() + 86400000)]
-        .map(d => ({ d, ...slotsFor(data, d) }))
+    const days = [['Сьогодні', now], ['Завтра', new Date(now.getTime() + 86400000)]]
+        .map(([name, d]) => ({ name, key: kyivDate(d), ...slotsFor(data, d) }))
         .filter(x => x.fact);
     if (!days.length) return '';
-    return `<div class="${cls}-fact">${days.map(({ d, slots }, i) => `<div class="${cls}-fact-day${i === 0 ? ' is-today' : ''}">
-        <span>${i === 0 ? 'Сьогодні' : 'Завтра'} · ${escapeHtml(dayLabel(d))}</span>
-        <b>${slots.length ? slotsText(slots) : 'без відключень'}</b></div>`).join('')}</div>`;
+    const tabs = days.length > 1
+        ? `<div class="dial-tabs" role="group" aria-label="День графіка">${days.map((day, i) =>
+            `<button type="button" data-dial-day="${i}" aria-pressed="${i === 0}">${day.name}</button>`).join('')}</div>`
+        : `<p class="dial-single">${days[0].name}</p>`;
+    return `<div class="dial">${tabs}${days.map((day, i) => `<div data-dial-panel="${i}"${i ? ' hidden' : ''}>${dialHtml({
+        dateKey: day.key, queue: queueName(data), slots: day.slots,
+        previous: data.previous?.[day.key], updated: data.sourceUpdated
+    })}</div>`).join('')}</div>`;
+}
+
+/** Перемикач «Сьогодні / Завтра» всередині щойно намальованого блока. */
+function bindDial(host) {
+    const buttons = [...host.querySelectorAll('[data-dial-day]')];
+    buttons.forEach(button => button.addEventListener('click', () => {
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+        host.querySelectorAll('[data-dial-panel]').forEach(panel => { panel.hidden = panel.dataset.dialPanel !== button.dataset.dialDay; });
+    }));
 }
 
 function renderState(data) {
@@ -72,17 +89,19 @@ function renderState(data) {
             <span>${slots.length ? slotsText(slots) : '<i>без відключень</i>'}</span>
         </div>`;
     }).join('');
-    const fact = factDaysHtml(data, 'dtek');
+    const fact = factDaysHtml(data);
 
+    // Чергу й дату даних ДТЕК циферблат показує сам.
     host.innerHTML = `
-        <div class="dtek-head">
-            <b>${escapeHtml(data.groupName || data.group || '')}</b>
+        ${fact ? '' : `<div class="dtek-head">
+            <b>${escapeHtml(queueName(data))}</b>
             <span>${data.sourceUpdated ? `дані ДТЕК від ${escapeHtml(data.sourceUpdated)}` : ''}</span>
-        </div>
+        </div>`}
         ${fact || '<p class="dtek-note">Фактичного графіка на сьогодні ДТЕК не публікує — нижче тижневий графік можливих відключень.</p>'}
         ${Object.keys(week).length ? `<details class="dtek-week"${fact ? '' : ' open'}><summary>Тижневий графік можливих відключень</summary><div class="dtek-rows">${rows}</div></details>` : ''}
         ${data.lastError ? `<p class="dtek-note dtek-error">Останнє оновлення не вдалося: ${escapeHtml(data.lastError)}</p>` : ''}
         <p class="dtek-note">Оновлено ${data.fetchedAt ? escapeHtml(formatDateTime(data.fetchedAt)) : '—'}</p>`;
+    bindDial(host);
 }
 
 async function save(btn) {
@@ -295,11 +314,10 @@ function renderScheduleSheet(data) {
     const week = data.week || {};
     const todayKey = String(dtekDay(new Date()));
 
-    const fact = factDaysHtml(data, 'sched');
+    const fact = factDaysHtml(data);
     host.innerHTML = `
-        <p class="sched-src">${escapeHtml(data.groupName || '')} · графік ДТЕК${
-            data.sourceUpdated ? ` від ${escapeHtml(data.sourceUpdated)}` : ''}</p>
-        ${fact}
+        ${fact || `<p class="sched-src">${escapeHtml(queueName(data))} · графік ДТЕК${
+            data.sourceUpdated ? ` від ${escapeHtml(data.sourceUpdated)}` : ''}</p>`}
         <details class="sched-week"${fact ? '' : ' open'}><summary>Тижневий графік можливих відключень</summary>
         <div class="sched-days">
             ${Object.keys(DAYS_FULL).map(d => {
@@ -314,4 +332,5 @@ function renderScheduleSheet(data) {
         </div></details>
         <p class="sched-note">${fact ? 'Сьогодні й завтра — фактичний графік ДТЕК для черги будинку.' : 'Це графік можливих відключень.'} Реальне відключення
             може не збігтися з графіком — застосунок показує справжній стан світла вгорі екрана.</p>`;
+    bindDial(host);
 }

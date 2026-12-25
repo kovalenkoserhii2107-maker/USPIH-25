@@ -1,0 +1,312 @@
+// ============================================================
+// Графік відключень на добу — 24-годинний циферблат.
+//
+// Перенесено з Telegram-бота LightOff (lightoff/render_dial.py і sun.py):
+// темні дуги — відключення, біле — світло є, всередині — небо за
+// справжнім сходом і заходом сонця, унизу — інтервали. Якщо графік
+// змінився, додані години заштриховані й позначені «+», скасовані —
+// бліде штрихування й закреслена картка.
+//
+// Модуль нічого не імпортує: лише перетворює дані на розмітку.
+// Доба — рядок із 48 півгодин: '0' світло є, '1' відключення,
+// '2' можливе відключення.
+// ============================================================
+
+const ON = '0', OFF = '1', MAYBE = '2';
+
+const C = {
+    bg: '#F4F5F7', ink: '#151A23', sub: '#2E3A4E', grid: '#FFFFFF', line: '#C3CBD8', lineStrong: '#98A3B6',
+    block: '#1F242D', bar: '#C41E1E', pill: '#33405A', pillText: '#E8ECF2', good: '#1E8E4E',
+    stripe: '#4B5670', removedHatch: '#D3D9E2'
+};
+
+const DAYS = ['Неділя', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота'];
+const MONTHS = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня',
+    'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- дані ----------
+const toHalf = (hhmm) => {
+    const [h, m] = String(hhmm).split(':').map(Number);
+    return Math.max(0, Math.min(48, h * 2 + (m >= 30 ? 1 : 0)));
+};
+
+/** Відрізки застосунку [{from, to, maybe}] → 48 півгодин. */
+export function halfHours(slots) {
+    const day = Array(48).fill(ON);
+    for (const s of slots || []) {
+        for (let k = toHalf(s.from); k < toHalf(s.to); k++) {
+            if (day[k] !== OFF) day[k] = s.maybe ? MAYBE : OFF;
+        }
+    }
+    return day.join('');
+}
+
+/** Відрізки підряд, де flags[k] істинне. */
+function runs(flags) {
+    const out = [];
+    let start = null;
+    for (let k = 0; k <= flags.length; k++) {
+        if (flags[k] && start === null) start = k;
+        else if (!flags[k] && start !== null) { out.push([start, k]); start = null; }
+    }
+    return out;
+}
+
+/** Однакові півгодини підряд, зокрема через північ. */
+function segments(day) {
+    const segs = [];
+    [...day].forEach((kind, k) => {
+        const last = segs[segs.length - 1];
+        if (last && last[0] === kind) last[2] = k + 1;
+        else segs.push([kind, k, k + 1]);
+    });
+    if (segs.length > 1 && segs[0][0] === segs[segs.length - 1][0]) {
+        segs[segs.length - 1][2] = 48 + segs[0][2];
+        segs.shift();
+    }
+    return segs;
+}
+
+const clock = (half) => {
+    const min = half * 30;
+    return `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+};
+const hours = (halves) => String(halves / 2);
+
+/** 1 година, 2–4 години, 5–20 годин, 10.5 години. */
+export function hoursWord(value) {
+    if (value !== Math.trunc(value)) return 'години';
+    if (value % 10 === 1 && value % 100 !== 11) return 'година';
+    if ([2, 3, 4].includes(value % 10) && ![12, 13, 14].includes(value % 100)) return 'години';
+    return 'годин';
+}
+
+/**
+ * Що показати на добу: інтервали, скасоване й додане проти попереднього
+ * графіка. previousSlots === undefined — порівнювати нема з чим.
+ */
+export function dayPlan(slots, previousSlots) {
+    const day = halfHours(slots);
+    const old = previousSlots ? halfHours(previousSlots) : null;
+    const added = [...day].map((v, k) => Boolean(old) && v === OFF && old[k] !== OFF);
+    const removed = [...day].map((v, k) => Boolean(old) && v !== OFF && old[k] === OFF);
+    const cards = [
+        ...runs([...day].map(v => v === OFF)).map(([a, b]) => ({ a, b, kind: 'off', added: added.slice(a, b).filter(Boolean).length })),
+        ...runs([...day].map(v => v === MAYBE)).map(([a, b]) => ({ a, b, kind: 'maybe', added: 0 })),
+        ...runs(removed).map(([a, b]) => ({ a, b, kind: 'gone', added: 0 }))
+    ].sort((x, y) => x.a - y.a);
+    const off = [...day].filter(v => v === OFF).length;
+    const wasOff = old ? [...old].filter(v => v === OFF).length : off;
+    return {
+        day, cards, off, on: [...day].filter(v => v === ON).length, delta: off - wasOff,
+        addedRuns: runs(added), removedRuns: runs(removed)
+    };
+}
+
+// ---------- сонце (формули NOAA, точність близько хвилини) ----------
+const ODESA = [46.48, 30.73];
+
+function kyivOffsetHours(dateKey) {
+    const noon = new Date(`${dateKey}T12:00:00Z`);
+    const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', hour: '2-digit', hourCycle: 'h23' }).format(noon));
+    return hour - 12;
+}
+
+/** Функція годин доби (0..24) → 1 удень, 0 уночі, плавно в сутінках. */
+export function dayWeight(dateKey, [lat, lon] = ODESA) {
+    const [y, m, d] = dateKey.split('-').map(Number);
+    const n = (Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 86400000;
+    const offset = kyivOffsetHours(dateKey);
+    const rad = Math.PI / 180;
+    return (hour) => {
+        const utc = (hour % 24) - offset;
+        const g = 2 * Math.PI / 365 * (n - 1 + (utc - 12) / 24);
+        const eqtime = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g)
+            - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+        const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g)
+            + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+        const ha = ((utc * 60 + eqtime + 4 * lon) / 4 - 180) * rad;
+        const sinAlt = Math.sin(lat * rad) * Math.sin(decl) + Math.cos(lat * rad) * Math.cos(decl) * Math.cos(ha);
+        const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt))) / rad;
+        const t = Math.max(0, Math.min(1, (alt + 10) / 14));
+        return t * t * (3 - 2 * t);
+    };
+}
+
+// ніч → захід/світанок → день
+function skyColor(w) {
+    const [a, b, t] = w < 0.5
+        ? [[40, 56, 132], [236, 98, 70], w * 2]
+        : [[236, 98, 70], [255, 182, 24], w * 2 - 1];
+    return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
+}
+
+// ---------- циферблат ----------
+const R_OUT = 352, R_IN = 260, R_MID = 306, BAR = 10;
+const INNER = R_IN - 4, FADE = 84;
+
+const round = (v) => Math.round(v * 10) / 10;
+// Кут у градусах від верху (00:00) за годинниковою стрілкою.
+const at = (r, deg) => [round(r * Math.sin(deg * Math.PI / 180)), round(-r * Math.cos(deg * Math.PI / 180))];
+
+function sector(r0, r1, a0, a1) {
+    if (a1 - a0 >= 359.9) return sector(r0, r1, 0, 180) + sector(r0, r1, 180, 359.89);
+    const large = a1 - a0 > 180 ? 1 : 0;
+    const [x0, y0] = at(r1, a0), [x1, y1] = at(r1, a1), [x2, y2] = at(r0, a1), [x3, y3] = at(r0, a0);
+    return `M${x0} ${y0}A${r1} ${r1} 0 ${large} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${large} 0 ${x3} ${y3}Z`;
+}
+const angularDistance = (a, b) => { const x = Math.abs(a - b) % 360; return Math.min(x, 360 - x); };
+
+/** Плашки з точним часом початку й кінця кожного відключення. */
+function timeMarks(day) {
+    const marks = [];
+    for (const [kind, a, b] of segments(day)) {
+        if (kind !== OFF || b - a >= 48) continue;
+        marks.push({ deg: (a * 7.5) % 360, label: clock(a % 48), start: true });
+        marks.push({ deg: (b * 7.5) % 360, label: clock(b === 48 ? 48 : b % 48), start: false });
+    }
+    marks.sort((x, y) => ((x.deg + 270) % 360) - ((y.deg + 270) % 360));
+    const levels = [];
+    for (const mark of marks) {
+        let level = 0;
+        while (level < levels.length && angularDistance(mark.deg, levels[level]) < 18) level++;
+        levels[level] = mark.deg;
+        mark.halfW = 54;
+        mark.halfH = 22;
+        const s = Math.abs(Math.sin(mark.deg * Math.PI / 180)), c = Math.abs(Math.cos(mark.deg * Math.PI / 180));
+        mark.r = R_OUT + 12 + s * mark.halfW + c * mark.halfH + level * 52;
+        [mark.x, mark.y] = at(mark.r, mark.deg);
+    }
+    return marks;
+}
+
+let dialSeq = 0;
+
+function dialSvg(dateKey, plan) {
+    const id = `dial${++dialSeq}`;
+    const weight = dayWeight(dateKey);
+    const marks = timeMarks(plan.day);
+    const parts = [];
+    const text = (x, y, value, size, fill, w = 700) =>
+        `<text x="${x}" y="${y}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="middle" dominant-baseline="central">${value}</text>`;
+
+    const stripes = (name, bg, color, width, step) =>
+        `<pattern id="${id}-${name}" patternUnits="userSpaceOnUse" width="${step}" height="${step}" patternTransform="rotate(45)">`
+        + `<rect width="${step}" height="${step}" fill="${bg}"/><rect width="${width}" height="${step}" fill="${color}"/></pattern>`;
+    // Маска неба: біля кільця насичено, до центру зникає.
+    const stops = [0, .25, .5, .75, 1].map(t =>
+        `<stop offset="${round((INNER - FADE + FADE * t) / INNER * 1000) / 1000}" stop-color="#fff" stop-opacity="${round(t ** 1.15 * 100) / 100}"/>`).join('');
+    parts.push(`<defs>${stripes('added', C.block, C.stripe, 6, 18)}${stripes('removed', C.grid, C.removedHatch, 4, 16)}`
+        + `<radialGradient id="${id}-fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${INNER}">${stops}</radialGradient>`
+        + `<mask id="${id}-mask" maskUnits="userSpaceOnUse" x="${-INNER}" y="${-INNER}" width="${INNER * 2}" height="${INNER * 2}"><circle r="${INNER}" fill="url(#${id}-fade)"/></mask></defs>`);
+
+    // біла доріжка з рамкою
+    parts.push(`<circle r="${R_OUT + 2}" fill="${C.lineStrong}"/><circle r="${R_OUT}" fill="${C.grid}"/>`);
+    for (const [a, b] of plan.removedRuns) parts.push(`<path d="${sector(R_IN, R_OUT, a * 7.5, b * 7.5)}" fill="url(#${id}-removed)"/>`);
+
+    // відключення: темна дуга з червоною смугою по внутрішньому краю
+    const segs = segments(plan.day);
+    for (const [kind, a, b] of segs) {
+        if (kind === ON) continue;
+        const [a0, a1] = segs.length === 1 ? [0, 360] : [a * 7.5, b * 7.5];
+        if (kind === MAYBE) {
+            parts.push(`<path data-kind="maybe" d="${sector(R_IN, R_OUT, a0, a1)}" fill="${C.lineStrong}" fill-opacity=".45"/>`);
+            continue;
+        }
+        parts.push(`<path data-kind="off" d="${sector(R_IN, R_OUT, a0, a1)}" fill="${C.block}"/>`);
+        parts.push(`<path d="${sector(R_IN, R_IN + BAR, a0, a1)}" fill="${C.bar}"/>`);
+    }
+    for (const [a, b] of plan.addedRuns) parts.push(`<path data-kind="added" d="${sector(R_IN + BAR, R_OUT, a * 7.5, b * 7.5)}" fill="url(#${id}-added)"/>`);
+
+    // годинні поділки
+    for (let h = 0; h < 24; h++) {
+        const [x1, y1] = at(R_IN + 1, h * 15), [x2, y2] = at(R_OUT - 1, h * 15);
+        const major = h % 6 === 0;
+        parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${major ? C.lineStrong : C.line}" stroke-width="${major ? 3 : 2}"/>`);
+    }
+    for (const [a, b] of plan.addedRuns) {
+        const [x, y] = at(R_MID + 2, (a + b) / 2 * 7.5);
+        parts.push(`<circle cx="${x}" cy="${y}" r="18" fill="${C.block}"/><path d="M${x - 10} ${y}H${x + 10}M${x} ${y - 10}V${y + 10}" stroke="#fff" stroke-width="4"/>`);
+    }
+
+    // внутрішнє коло з небом: ніч, світанок і день цієї доби
+    parts.push(`<circle r="${INNER + 2}" fill="${C.lineStrong}"/><circle r="${INNER}" fill="${C.bg}"/>`);
+    const sky = [];
+    for (let k = 0; k < 240; k++) {
+        sky.push(`<path d="${sector(0, INNER, k * 1.5, k * 1.5 + 1.9)}" fill="${skyColor(weight(k / 10 + .05))}"/>`);
+    }
+    parts.push(`<g mask="url(#${id}-mask)">${sky.join('')}</g>`);
+
+    // підписи годин, крім тих, де стоїть плашка з точним часом
+    let left = -(R_OUT + 62), right = R_OUT + 62, top = -(R_OUT + 62), bottom = R_OUT + 62;
+    for (let h = 0; h < 24; h++) {
+        if (marks.some(m => angularDistance(h * 15, m.deg) < 12)) continue;
+        const major = h % 6 === 0;
+        const [x, y] = at(R_OUT + (major ? 42 : 36), h * 15);
+        parts.push(text(x, y, String(h).padStart(2, '0'), major ? 38 : 31, major ? C.ink : C.sub, major ? 800 : 700));
+    }
+    for (const m of marks) {
+        const [x1, y1] = at(R_OUT - 14, m.deg), [x2, y2] = at(m.r - 10, m.deg);
+        parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.bar}" stroke-width="4"/>`);
+        parts.push(`<rect x="${round(m.x - m.halfW)}" y="${round(m.y - m.halfH)}" width="${m.halfW * 2}" height="${m.halfH * 2}" rx="${m.halfH}" fill="${m.start ? C.block : C.pill}"/>`);
+        parts.push(text(m.x, m.y, m.label, 31, m.start ? '#FFFFFF' : C.pillText, 800));
+        left = Math.min(left, m.x - m.halfW - 4);
+        right = Math.max(right, m.x + m.halfW + 4);
+        top = Math.min(top, m.y - m.halfH - 4);
+        bottom = Math.max(bottom, m.y + m.halfH + 4);
+    }
+
+    // центр
+    const off = plan.off / 2;
+    if (plan.off) {
+        parts.push(text(0, -100, 'без світла', 38, C.sub), text(0, 0, hours(plan.off), 150, C.ink, 800), text(0, 96, hoursWord(off), 38, C.sub));
+    } else {
+        parts.push(text(0, -30, 'Світло', 76, C.good, 800), text(0, 50, 'весь день', 58, C.ink, 800));
+    }
+    if (plan.delta) {
+        parts.push(text(0, plan.off ? 152 : 122, `на ${hours(Math.abs(plan.delta))} год ${plan.delta > 0 ? 'більше' : 'менше'}`, 32, C.sub));
+    } else if (plan.off) {
+        parts.push(text(0, 152, `${hours(plan.on)} год зі світлом`, 30, C.sub, 500));
+    }
+
+    const half = Math.max(-left, right);
+    const label = plan.off
+        ? `Без світла ${hours(plan.off)} ${hoursWord(off)}: ${plan.cards.filter(c => c.kind === 'off').map(c => `з ${clock(c.a)} до ${clock(c.b)}`).join(', ')}`
+        : 'Відключень не заплановано';
+    return `<svg class="dial-svg" viewBox="${round(-half)} ${round(top)} ${round(half * 2)} ${round(bottom - top)}" role="img" aria-label="${label}">${parts.join('')}</svg>`;
+}
+
+function cardHtml(card) {
+    const time = `${clock(card.a)} – ${clock(card.b)}`;
+    if (card.kind === 'gone') return `<li class="dial-iv is-gone"><s>${time}</s><span>скасовано</span></li>`;
+    const tag = card.added ? `<em>+${card.added < card.b - card.a ? `${hours(card.added)} год` : 'нове'}</em>` : '';
+    return `<li class="dial-iv${card.kind === 'maybe' ? ' is-maybe' : ''}"><b>${time}</b>`
+        + `<span>${card.kind === 'maybe' ? 'можливо' : `${hours(card.b - card.a)} год`}</span>${tag}</li>`;
+}
+
+/**
+ * Картка однієї доби.
+ * @param {{dateKey:string, queue:string, slots:Array, previous?:Array, updated?:string}} o
+ */
+export function dialHtml({ dateKey, queue, slots, previous, updated }) {
+    const plan = dayPlan(slots, previous);
+    const noon = new Date(`${dateKey}T12:00:00Z`);
+    const changed = plan.addedRuns.length || plan.removedRuns.length;
+    return `<div class="dial-card">
+        <div class="dial-head">
+            <div><b>${DAYS[noon.getUTCDay()]}</b><span>${noon.getUTCDate()} ${MONTHS[noon.getUTCMonth()]}</span></div>
+            ${queue ? `<span class="dial-queue">${esc(queue)}</span>` : ''}
+        </div>
+        ${dialSvg(dateKey, plan)}
+        ${plan.cards.length
+            ? `<ul class="dial-list">${plan.cards.map(cardHtml).join('')}</ul>`
+            : '<p class="dial-clear">Відключень не заплановано</p>'}
+        ${changed ? `<div class="dial-legend">${plan.addedRuns.length ? '<span class="k-added">додано</span>' : ''}${plan.removedRuns.length ? '<span class="k-gone">скасовано</span>' : ''}</div>` : ''}
+        <div class="dial-foot">
+            <span>${updated ? `Оновлено ДТЕК: ${esc(updated)}` : ''}</span>
+            <div class="dial-legend"><span class="k-on">світло є</span><span class="k-off">відключення</span></div>
+        </div>
+    </div>`;
+}

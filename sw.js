@@ -11,7 +11,7 @@
 // інакше браузери мешканців віддаватимуть стару оболонку.
 // ============================================================
 
-const VERSION = '224';
+const VERSION = '225';
 const CACHE = `uspih-25-v${VERSION}`;
 
 // Файли з «?v=» підключені саме так в index.html — кешуємо їх
@@ -62,7 +62,8 @@ const SHELL = [
     './js/import-owners.js',
     './js/export-base.js',
     './js/xlsx-write.js',
-    './js/dtek.js'
+    './js/dtek.js',
+    './js/power-dial.js'
 ];
 
 const FIREBASE_SDK = [

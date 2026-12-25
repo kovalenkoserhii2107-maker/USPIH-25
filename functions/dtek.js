@@ -158,4 +158,25 @@ function parseSchedule(html) {
     };
 }
 
-module.exports = { URL_SHUTDOWNS, STATES, parseSchedule, parseFact, daySlots, extractAssignment, kyivDate };
+// Порівнюємо лише точні відключення: «можливі» на циферблаті не є зміною.
+const exactKey = (slots) => (slots || []).filter(s => !s.maybe).map(s => `${s.from}-${s.to}`).join(',');
+
+/**
+ * Попередні графіки тих діб, які ДТЕК змінив, — щоб застосунок показав,
+ * що додано й що скасовано. Зберігається остання зміна: наступні
+ * оновлення без змін її не стирають. Інша черга — порівнювати нема з чим.
+ * @param {Object|undefined} stored документ status/schedule до оновлення
+ * @returns {Object} { '2026-10-17': [ {from,to,hours,maybe} ] }
+ */
+function previousDays(stored, group, days) {
+    const previous = {};
+    if (!stored || stored.group !== group) return previous;
+    for (const [date, slots] of Object.entries(days || {})) {
+        const before = stored.days?.[date];
+        const kept = before && exactKey(before) !== exactKey(slots) ? before : stored.previous?.[date];
+        if (kept) previous[date] = kept;
+    }
+    return previous;
+}
+
+module.exports = { previousDays, URL_SHUTDOWNS, STATES, parseSchedule, parseFact, daySlots, extractAssignment, kyivDate };
