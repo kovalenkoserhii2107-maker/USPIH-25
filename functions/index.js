@@ -296,7 +296,7 @@ exports.updatePowerStatus = onRequest(
 // нічого не пише — вгадувати чергу за адресою ми не беремося.
 // ============================================================
 const { onSchedule } = require('firebase-functions/v2/scheduler');
-const { URL_SHUTDOWNS, parseSchedule } = require('./dtek');
+const { URL_SHUTDOWNS, parseSchedule, previousDays } = require('./dtek');
 
 const SCHEDULE_REGION = 'europe-central2';
 
@@ -348,6 +348,9 @@ async function refreshSchedule() {
     const days = parsed.fact?.days[group] || null;
     if (!week && !days) throw new Error(`Черги ${group} немає у графіку ДТЕК`);
 
+    // Читаємо до запису: після set() попередню чергу й графік не дізнатися.
+    const stored = (await db.doc('status/schedule').get()).data();
+
     await db.doc('status/schedule').set({
         group,
         groupName: parsed.names[group] || group,
@@ -364,7 +367,7 @@ async function refreshSchedule() {
     // Фактичний графік на сьогодні й завтра — саме він на сайті ДТЕК у
     // таблиці «Графік відключень». update замінює поле цілком (set із
     // merge злив би мапи), тож учорашній день не лишається.
-    await db.doc('status/schedule').update({ days: days || {} });
+    await db.doc('status/schedule').update({ days: days || {}, previous: previousDays(stored, group, days) });
 
     logger.info('Графік оновлено', { group, hours: parsed.totals[group], days: Object.keys(days || {}) });
     return { group, hours: parsed.totals[group] ?? null, days: Object.keys(days || {}) };

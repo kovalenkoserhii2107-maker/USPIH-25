@@ -40,3 +40,22 @@ test('сторінка лише з фактичним графіком теж ч
     assert.ok(parsed);
     assert.deepEqual(parsed.groups, ['GPV1.1']);
 });
+
+test('попередній графік лишається до наступної зміни', () => {
+    const { previousDays } = require('./dtek');
+    const iv = (from, to, maybe = false) => ({ from, to, maybe });
+    const old = { group: 'GPV3.1', days: { d1: [iv('10:00', '12:00')], d2: [] } };
+    // змінилась тільки перша доба
+    const first = previousDays(old, 'GPV3.1', { d1: [iv('10:00', '13:00')], d2: [] });
+    assert.deepEqual(first, { d1: [iv('10:00', '12:00')] });
+    // наступне оновлення без змін позначку не стирає
+    const stored = { group: 'GPV3.1', days: { d1: [iv('10:00', '13:00')] }, previous: first };
+    assert.deepEqual(previousDays(stored, 'GPV3.1', { d1: [iv('10:00', '13:00')] }), first);
+    // повернення до старого — теж зміна: порівнюємо з останнім графіком
+    assert.deepEqual(previousDays(stored, 'GPV3.1', { d1: [iv('10:00', '12:00')] }), { d1: [iv('10:00', '13:00')] });
+    // інша черга або перший запис — порівнювати нема з чим
+    assert.deepEqual(previousDays(stored, 'GPV1.1', { d1: [] }), {});
+    assert.deepEqual(previousDays(undefined, 'GPV3.1', { d1: [] }), {});
+    // «можливі» відключення зміною не вважаються
+    assert.deepEqual(previousDays({ group: 'G', days: { d1: [iv('01:00', '02:00', true)] } }, 'G', { d1: [] }), {});
+});
