@@ -11,7 +11,7 @@ https://kovalenkoserhii2107-maker.github.io/USPIH-25/landing.html
 
 Мотив — синя емалева табличка й панель домофона: чотири кнопки, біля кожної
 роль і справа, що на неї чекає. Кольори — змінні на початку
-`style-landing.css`. Шрифт Sofia Sans і Sofia Sans Extra Condensed (ліцензія
+`style-landing.css`. Шрифт Inter і Inter Display (ліцензія
 OFL, `assets/fonts/`), вантажиться з нашого сайту. Той самий файл стилів
 оформлює `demo.html`.
 

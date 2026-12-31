@@ -19,9 +19,9 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="https://kovalenkoserhii2107-maker.github.io/USPIH-25/landing.html">
     <link rel="icon" type="image/png" href="assets/icons/icon-192x192.png">
-    <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="assets/fonts/sofia-sans-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style-landing.css?v=3">
+    <link rel="preload" href="assets/fonts/inter-display-semibold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/inter-regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style-landing.css?v=4">
     <script src="js/landing.js?v=3" defer></script>
     <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "Кабінет ОСББ", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "uk", "url": "https://kovalenkoserhii2107-maker.github.io/USPIH-25/landing.html", "description": "Застосунок для ОСББ: облік, оплати, погодження витрат, звіти й загальні збори."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Демо справжнє чи це картинки?", "acceptedAnswer": {"@type": "Answer", "text": "Справжнє. Розрахунки, перевірки й підказки ті самі, що працюють в ОСББ «Успіх-25». Вигадані лише будинок «Злагода-17», його мешканці й суми. Ваші дії бачите тільки ви, а після оновлення сторінки все повертається на початок. Гроші з демо нікуди не йдуть."}}, {"@type": "Question", "name": "Застосунок сам відправляє гроші?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. Бухгалтер створює платіж, він зʼявляється в Приват24, і голова підписує його своїм електронним підписом. Те, що оплата пройшла, підтверджує банківська виписка."}}, {"@type": "Question", "name": "З якими банками працює?", "acceptedAnswer": {"@type": "Answer", "text": "Автоматична виписка й підготовка платежів зараз працюють із ПриватБанком. Мешканці платять із будь-якого банку за реквізитами ОСББ."}}, {"@type": "Question", "name": "Мешканцям старшого віку буде складно?", "acceptedAnswer": {"@type": "Answer", "text": "Для входу потрібні номер квартири й пароль. На головному екрані видно суму до сплати й кнопку «Сплатити». Кому зручніше папір, той отримує квитанцію з QR."}}, {"@type": "Question", "name": "Потрібно щось встановлювати?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. Усе працює в браузері на телефоні й компʼютері. За бажання застосунок додається значком на головний екран."}}, {"@type": "Question", "name": "Чи бачать мешканці дані інших квартир?", "acceptedAnswer": {"@type": "Answer", "text": "Баланс, оплати, співвласників і звернення квартири бачить лише вона сама та команда ОСББ. Спільне для будинку видно всім мешканцям: оголошення, чат, документи, звіт про витрати, залишок на рахунку й голосування, зокрема голоси квартир."}}, {"@type": "Question", "name": "Можна перенести облік з іншої програми?", "acceptedAnswer": {"@type": "Answer", "text": "Так: квартири й власників, залишки рахунків, борги та переплати на дату переходу. Перед запуском разом звіряємо суми."}}, {"@type": "Question", "name": "Можна поєднати паперові й електронні голоси?", "acceptedAnswer": {"@type": "Answer", "text": "Так. Бланки друкуються із застосунку, паперові голоси вносить правління, електронні надходять із кабінетів. Підсумок і протокол формуються разом."}}]}]}</script>
 </head>
@@ -52,7 +52,7 @@
                     <h1 id="hero-title">Зайдіть у демо-будинок</h1>
                     <p class="hero-lead">«Кабінет ОСББ» — застосунок для голови, бухгалтера й мешканців. Оберіть, ким зайти, і спробуйте його на будинку з трьомастами квартирами. Реєстрація не потрібна.</p>
                     <ul class="bells" id="bells" aria-label="Ким зайти в демо">
-                        <li><a href="demo.html?role=chair"><b>Голова правління</b><span>Погодити рахунок на 9 123,40 грн</span></a></li>
+                        <li><a href="demo.html?role=chair"><b>Голова правління</b><span>Погодити рахунок на 9 123,40 грн</span></a></li>
                         <li><a href="demo.html?role=accountant"><b>Бухгалтер</b><span>Рознести дві оплати без номера квартири</span></a></li>
                         <li><a href="demo.html?role=board"><b>Член правління</b><span>Відповісти на три нові звернення</span></a></li>
                         <li><a href="demo.html?role=resident"><b>Мешканець, квартира 7</b><span>Проголосувати на загальних зборах</span></a></li>
@@ -82,7 +82,7 @@
                     <article class="task">
                         <div class="task-text">
                             <h3>Погодьте рахунок</h3>
-                            <p>Вивіз відходів коштує 9 123,40 грн, а за договором — 8 600 на місяць. Застосунок показав перевищення, рішення за вами.</p>
+                            <p>Вивіз відходів коштує 9 123,40 грн, а за договором — 8 600 на місяць. Застосунок показав перевищення, рішення за вами.</p>
                             <a class="task-link" href="demo.html?role=chair&amp;open=approve">Погодити в демо</a>
                         </div>
                         <span class="phone"><picture>
