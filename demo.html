@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#EEF2F7">
     <meta name="robots" content="noindex">
     <link rel="icon" type="image/png" href="assets/icons/icon-192x192.png">
-    <link rel="stylesheet" href="style-landing.css?v=2">
+    <link rel="stylesheet" href="style-landing.css?v=4">
 </head>
 <body class="demo-page">
     <header class="site-header">
@@ -23,13 +23,13 @@
         <section class="demo-hero">
             <div class="wrap">
                 <h1>Оберіть, ким зайти</h1>
-                <p>ОСББ «Злагода-17» — вигаданий будинок на 300 квартир із закритими місяцями обліку, оплатами й боржниками, документами, зарплатою, зборами та зверненнями. Щоб змінити роль, натисніть у застосунку «Вийти».</p>
-                <div class="demo-roles">
-                    <a class="demo-role" href="admin.html" data-role="chair"><b>Голова правління</b><span>Погоджує витрати, підписує платежі, проводить збори</span></a>
-                    <a class="demo-role" href="buh.html" data-role="accountant"><b>Бухгалтер</b><span>Банк, документи, зарплата, звіти й закриття місяця</span></a>
-                    <a class="demo-role" href="admin.html" data-role="board"><b>Член правління</b><span>Звернення, власники, оголошення, опитування</span></a>
-                    <a class="demo-role" href="index.html" data-role="resident"><b>Мешканець, квартира 7</b><span>Баланс, оплата, звернення, голосування на зборах</span></a>
-                </div>
+                <p>ОСББ «Злагода-17» — вигаданий будинок на 300 квартир. У ньому 20 січня, і на кожного вже чекають справи. Щоб змінити роль, натисніть у застосунку «Вийти».</p>
+                <ul class="bells">
+                    <li><a href="admin.html" data-role="chair"><b>Голова правління</b><span>Погодити рахунок на 9 123,40 грн, перевірити хід зборів</span></a></li>
+                    <li><a href="buh.html" data-role="accountant"><b>Бухгалтер</b><span>Рознести дві оплати без номера квартири, вести січень</span></a></li>
+                    <li><a href="admin.html" data-role="board"><b>Член правління</b><span>Відповісти на три нові звернення, звірити власників</span></a></li>
+                    <li><a href="index.html" data-role="resident"><b>Мешканець, квартира 7</b><span>Проголосувати, глянути баланс і графік світла</span></a></li>
+                </ul>
             </div>
         </section>
         <ul class="wrap demo-notes">
@@ -41,18 +41,31 @@
 
     <script>
     (function () {
-        function enter(role, page) {
-            try { sessionStorage.setItem('uspih_demo', JSON.stringify({ role: role })); }
-            catch (e) { alert('Браузер забороняє зберегти вибір ролі (приватний режим). Відкрийте демо у звичайному вікні.'); return; }
-            location.href = page;
+        // Екрани, на які веде лендинг: demo.html?role=accountant&open=month
+        var SCREENS = {
+            chair: { approve: 'buh.html#inbox', meetings: 'admin.html#meetings', requests: 'admin.html#requests' },
+            board: { requests: 'admin.html#requests', owners: 'admin.html#directory', polls: 'admin.html#polls' },
+            accountant: { inbox: 'buh.html#inbox', month: 'buh.html#month', flats: 'buh.html#flats', payroll: 'buh.html#payroll', documents: 'buh.html#expenses' },
+            resident: { power: 'index.html', vote: 'index.html', pay: 'index.html', requests: 'index.html', chat: 'index.html' }
+        };
+        function enter(role, page, open, replace) {
+            try {
+                sessionStorage.setItem('uspih_demo', JSON.stringify({ role: role }));
+                if (open && role === 'resident') sessionStorage.setItem('uspih_demo_open', open);
+                else sessionStorage.removeItem('uspih_demo_open');
+            } catch (e) { alert('Браузер забороняє зберегти вибір ролі (приватний режим). Відкрийте демо у звичайному вікні.'); return; }
+            // Пряме посилання не лишає цю сторінку в історії: «Назад» веде на лендинг, а не знову в демо.
+            if (replace) location.replace(page); else location.href = page;
         }
         document.querySelectorAll('[data-role]').forEach(function (a) {
             a.addEventListener('click', function (e) { e.preventDefault(); enter(a.dataset.role, a.getAttribute('href')); });
         });
-        // Пряме посилання: demo.html?role=accountant
-        var role = new URLSearchParams(location.search).get('role');
+        var query = new URLSearchParams(location.search), role = query.get('role'), open = query.get('open');
         var link = role && document.querySelector('[data-role="' + role.replace(/[^a-z]/g, '') + '"]');
-        if (link) enter(link.dataset.role, link.getAttribute('href'));
+        if (!link) return;
+        role = link.dataset.role;
+        var page = open && Object.prototype.hasOwnProperty.call(SCREENS[role], open) ? SCREENS[role][open] : null;
+        enter(role, page || link.getAttribute('href'), page ? open : '', true);
     })();
     </script>
 </body>

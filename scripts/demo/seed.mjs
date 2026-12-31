@@ -117,6 +117,9 @@ export async function makeSeed(serverUrl) {
     const m = await server.modules(ACC);
     const ownAccount = async () => { const a = (await db.doc('bank/settings').get()).data()?.accounts || {}; return Object.entries(a).find(([, x]) => (x.purpose || 'current') === 'current')?.[0] || Object.keys(a)[0]; };
     const own = await ownAccount();
+    // Реквізити для мешканця. Контрольна сума навмисно хибна (UA00): застосунок не малює
+    // QR і кнопки банків, а банк відхилить переказ — з демо не можна надіслати справжні гроші.
+    await db.doc('osbb_settings/finance').set({ iban: `UA00${own.slice(4)}` }, { merge: true });
 
     // ---------- 5. Січень 2026: нарахування, кошторис, документи ----------
     await step('нарахування за січень', async () => {
